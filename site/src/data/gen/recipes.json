@@ -633,24 +633,32 @@
 		"fdOnly": false,
 		"ingredients": [
 			{
+				"tag": "c:crops/barley",
 				"items": [
 					"vineandbarrel:barley"
-				]
+				],
+				"label": "Any barley"
 			},
 			{
+				"tag": "c:crops/barley",
 				"items": [
 					"vineandbarrel:barley"
-				]
+				],
+				"label": "Any barley"
 			},
 			{
+				"tag": "c:crops/barley",
 				"items": [
 					"vineandbarrel:barley"
-				]
+				],
+				"label": "Any barley"
 			},
 			{
+				"tag": "c:crops/hops",
 				"items": [
 					"vineandbarrel:hops"
-				]
+				],
+				"label": "Any hops"
 			}
 		],
 		"result": {
@@ -817,9 +825,11 @@
 				]
 			},
 			{
+				"tag": "c:crops/hops",
 				"items": [
 					"vineandbarrel:hops"
-				]
+				],
+				"label": "Any hops"
 			}
 		],
 		"result": {

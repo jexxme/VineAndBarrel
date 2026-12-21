@@ -4858,10 +4858,10 @@
     {
       "id": "vineandbarrel:brewing/barley_wort",
       "ingredients": [
-        "vineandbarrel:barley",
-        "vineandbarrel:barley",
-        "vineandbarrel:barley",
-        "vineandbarrel:hops"
+        "#c:crops/barley",
+        "#c:crops/barley",
+        "#c:crops/barley",
+        "#c:crops/hops"
       ],
       "result": "vineandbarrel:barley_wort_bottle",
       "bucket": "vineandbarrel:barley_wort_bucket",
@@ -4918,7 +4918,7 @@
         "minecraft:wheat",
         "minecraft:wheat",
         "minecraft:wheat",
-        "vineandbarrel:hops"
+        "#c:crops/hops"
       ],
       "result": "vineandbarrel:wheat_wort_bottle",
       "bucket": "vineandbarrel:wheat_wort_bucket",

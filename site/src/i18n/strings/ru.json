@@ -132,6 +132,8 @@
 	"Any tool that can {action}": "Любой инструмент, который умеет: {action}",
 	"Any water": "Любая вода",
 	"Any wheat": "Любая пшеница",
+	"Any barley": "Любой ячмень",
+	"Any hops": "Любой хмель",
 	"At each level he offers {n} of the trades listed for it, picked at random.": "На каждом уровне он наугад предлагает {n} из сделок, указанных для этого уровня.",
 	"Auto (follows your system)": "Авто (как в системе)",
 	"axe": "топор",

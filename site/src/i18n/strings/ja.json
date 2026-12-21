@@ -111,6 +111,8 @@
 	"Any tool that can {action}": "{action}に使える道具",
 	"Any water": "任意の水",
 	"Any wheat": "任意の小麦",
+	"Any barley": "任意の大麦",
+	"Any hops": "任意のホップ",
 	"At each level he offers {n} of the trades listed for it, picked at random.": "各レベルで、そのレベルに挙げた取引のうち{n}個をランダムに出します。",
 	"Auto (follows your system)": "自動(システムに合わせる)",
 	"axe": "斧",

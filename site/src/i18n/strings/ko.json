@@ -111,6 +111,8 @@
 	"Any tool that can {action}": "{action} 수 있는 도구 아무거나",
 	"Any water": "물 아무거나",
 	"Any wheat": "밀 아무거나",
+	"Any barley": "보리 아무거나",
+	"Any hops": "홉 아무거나",
 	"At each level he offers {n} of the trades listed for it, picked at random.": "레벨마다 그 레벨에 적힌 거래 중 {n}개를 무작위로 내놓아요.",
 	"Auto (follows your system)": "자동 (시스템 설정 따름)",
 	"axe": "도끼",
