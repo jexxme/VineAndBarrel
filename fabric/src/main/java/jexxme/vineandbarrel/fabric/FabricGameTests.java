@@ -21,7 +21,8 @@ final class FabricGameTests
 	private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of(
 		"fd_optional_dependency", FabricGameTests::optionalDependency,
 		"compat_optional_dependencies", FabricGameTests::compatOptionalDependencies,
-		"tipsy_server_config_per_world", FabricGameTests::serverConfigPerWorld);
+		"tipsy_server_config_per_world", FabricGameTests::serverConfigPerWorld,
+		"crops_wild_closed_pack", FabricGameTests::wildCropsClosedPack);
 
 	private FabricGameTests() {
 	}
@@ -101,6 +102,36 @@ final class FabricGameTests
 				// left for the next run to overwrite
 			}
 			FabricConfig.loadServer(server);
+		}
+		helper.succeed();
+	}
+
+	/**
+	 * Wild crops with a data pack that is closed again once the registries are loaded (seen with TaCZ gun packs): the files are
+	 * read while it is open, and a pack that can't be listed at all leaves the mod's own files. All within one tick; the
+	 * world's biomes already have their wild crops.
+	 */
+	private static void wildCropsClosedPack(GameTestHelper helper) {
+		net.minecraft.server.packs.resources.ResourceManager open = helper.getLevel().getServer().getResourceManager();
+		boolean[] closed = {false};
+		net.minecraft.server.packs.resources.ResourceManager pack = (net.minecraft.server.packs.resources.ResourceManager) java.lang.reflect.Proxy.newProxyInstance(
+			FabricGameTests.class.getClassLoader(), new Class<?>[] {net.minecraft.server.packs.resources.ResourceManager.class}, (proxy, method, args) -> {
+				if (closed[0]) {
+					throw new java.nio.file.ClosedFileSystemException();
+				}
+				return method.invoke(open, args);
+			});
+		try {
+			FabricWildCrops.loadingWorldgen(open);
+			java.util.List<jexxme.vineandbarrel.world.WildCropFilter> expected = FabricWildCrops.filters();
+			helper.assertFalse(expected.isEmpty(), "no wild crops from the data packs");
+			FabricWildCrops.loadingWorldgen(pack);
+			closed[0] = true;
+			assertValueEqual(helper, FabricWildCrops.filters(), expected, "wild crops from a pack closed after loading");
+			FabricWildCrops.loadingWorldgen(pack);
+			assertValueEqual(helper, FabricWildCrops.filters().size(), jexxme.vineandbarrel.world.WildCropFilter.NAMES.size(), "the mod's own wild crops when a pack can't be listed");
+		} finally {
+			FabricWildCrops.loadingWorldgen(open);
 		}
 		helper.succeed();
 	}
