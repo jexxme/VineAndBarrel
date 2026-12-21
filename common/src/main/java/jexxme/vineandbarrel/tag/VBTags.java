@@ -37,7 +37,7 @@ public final class VBTags
 	public static final TagKey<Block> MAKESHIFT_VINE_SUPPORTS = block(VineAndBarrel.MODID, "makeshift_vine_supports");
 	/**
 	 * The grapes the kettle's two grape juices are brewed from: ours, and as optional entries the grapes of Kaleidoscope
-	 * Tavern (its Grape counts as red, its Green Grape as white). A pack puts another mod's grapes in here.
+	 * Tavern (its Grape counts as red, its Green Grape as white) and of Croptopia (its Grape counts as red). A pack puts another mod's grapes in here.
 	 */
 	public static final TagKey<Item> RED_GRAPES = item(VineAndBarrel.MODID, "grapes/red");
 	public static final TagKey<Item> WHITE_GRAPES = item(VineAndBarrel.MODID, "grapes/white");
@@ -80,6 +80,9 @@ public final class VBTags
 	// ------------------------------------------------------------------ Kaleidoscope Tavern (optional)
 	/** The mod id of Kaleidoscope Tavern and of its Fabric port, Kaleidoscope Tavern Refabricated. */
 	public static final String KALEIDOSCOPE_TAVERN = "kaleidoscope_tavern";
+
+	// ------------------------------------------------------------------ Croptopia (optional)
+	public static final String CROPTOPIA = "croptopia";
 
 	// ------------------------------------------------------------------ Serene Seasons (optional)
 	public static final String SERENE_SEASONS = "sereneseasons";
