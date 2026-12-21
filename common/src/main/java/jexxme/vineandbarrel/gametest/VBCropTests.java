@@ -82,6 +82,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static jexxme.vineandbarrel.gametest.VBGameTests.LARGE;
@@ -119,6 +120,11 @@ final class VBCropTests
 		test("crops_worldgen_wild_crops", LARGE, 100, true, VBCropTests::worldgenWildCrops);
 		test("crops_worldgen_wild_white_grapes", LARGE, 100, true, VBCropTests::worldgenWildWhiteGrapes);
 		test("crops_worldgen_wild_crop_switches", LARGE, 100, true, VBCropTests::worldgenWildCropSwitches);
+		// Fabric only: NeoForge loads the biome modifier files itself
+		Consumer<GameTestHelper> closedPack = jexxme.vineandbarrel.platform.Services.PLATFORM.loaderGameTest("crops_wild_closed_pack");
+		if (closedPack != null) {
+			test("crops_wild_closed_pack", closedPack);
+		}
 		test("farm_c2_c3_c4_tags", VBCropTests::farmTags);
 		test("farm_c2_bees_grow_bushes_and_vines", VBCropTests::beesGrowBushesAndVines);
 		test("crops_burn_like_vanilla", VBCropTests::burnLikeVanilla);
