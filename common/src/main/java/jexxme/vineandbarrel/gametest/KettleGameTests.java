@@ -17,6 +17,7 @@ import jexxme.vineandbarrel.kettle.KettleRegistry;
 import jexxme.vineandbarrel.kettle.KettleSupport;
 import jexxme.vineandbarrel.kettle.KettleTags;
 import jexxme.vineandbarrel.advancement.VBAdvancementGenerator;
+import jexxme.vineandbarrel.tag.VBTags;
 import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -121,6 +123,22 @@ public final class KettleGameTests
 			VBItems.BARLEY.get(), VBItems.HOPS.get()), BaseItems.BARLEY_WORT_BOTTLE.get(), BaseItems.BARLEY_WORT_BUCKET.get()));
 		test("kettle_brews_wheat_wort", 400, h -> brewsCropRecipe(h, List.of(Items.WHEAT, Items.WHEAT,
 			Items.WHEAT, VBItems.HOPS.get()), BaseItems.WHEAT_WORT_BOTTLE.get(), BaseItems.WHEAT_WORT_BUCKET.get()));
+		// Other mods' barley and hops: the test data puts a Pitcher Pod and Torchflower Seeds into the common tags in their
+		// place (and ours again: on NeoForge its files stand in for the mod's own at the same path)
+		test("kettle_brews_barley_wort_from_another_mods_crops", 400, h -> brewsCropRecipe(h, List.of(Items.PITCHER_POD, VBItems.BARLEY.get(),
+			Items.PITCHER_POD, Items.TORCHFLOWER_SEEDS), BaseItems.BARLEY_WORT_BOTTLE.get(), BaseItems.BARLEY_WORT_BUCKET.get()));
+		test("kettle_brews_wheat_wort_from_another_mods_hops", 400, h -> brewsCropRecipe(h, List.of(Items.WHEAT, Items.WHEAT,
+			Items.WHEAT, Items.TORCHFLOWER_SEEDS), BaseItems.WHEAT_WORT_BOTTLE.get(), BaseItems.WHEAT_WORT_BUCKET.get()));
+		// Croptopia's own crops, only when it is installed (-Pwith)
+		if (Services.PLATFORM.isModLoaded(VBTags.CROPTOPIA)) {
+			test("kettle_brews_croptopia_barley_wort", 400, h -> brewsCropRecipe(h, List.of(croptopia("barley"), croptopia("barley"),
+				croptopia("barley"), croptopia("hops")), BaseItems.BARLEY_WORT_BOTTLE.get(), BaseItems.BARLEY_WORT_BUCKET.get()));
+			test("kettle_brews_croptopia_wheat_wort", 400, h -> brewsCropRecipe(h, List.of(Items.WHEAT, Items.WHEAT,
+				Items.WHEAT, croptopia("hops")), BaseItems.WHEAT_WORT_BOTTLE.get(), BaseItems.WHEAT_WORT_BUCKET.get()));
+			test("kettle_brews_croptopia_grape_juice", 400, h -> brewsCropRecipe(h, List.of(croptopia("grape"), croptopia("grape"),
+				croptopia("grape"), croptopia("grape"), Items.SUGAR), BaseItems.GRAPE_JUICE.get(), BaseItems.GRAPE_JUICE_BUCKET.get()));
+			test("kettle_crops_count_for_croptopia", 20, KettleGameTests::cropsCountForCroptopia);
+		}
 		// New drinks: white grape juice, apple juice (our own cider), honey must (mead)
 		test("kettle_brews_white_grape_juice", 400, h -> brewsCropRecipe(h, List.of(VBItems.WHITE_GRAPES.get(), VBItems.WHITE_GRAPES.get(),
 			VBItems.WHITE_GRAPES.get(), VBItems.WHITE_GRAPES.get(), Items.SUGAR), BaseItems.WHITE_GRAPE_JUICE.get(), BaseItems.WHITE_GRAPE_JUICE_BUCKET.get()));
@@ -302,6 +320,24 @@ public final class KettleGameTests
 			VBGameTests.assertValueEqual(helper, kettle.getServings(), 4, "servings from one batch");
 			helper.assertTrue(kettle.stackIn(0).isEmpty() && kettle.stackIn(1).isEmpty(), "berries and sugar used up");
 		});
+	}
+
+	/** The other way round: Croptopia crafts its beer from the tags hops and barley and its wine from grapes (forge: on Forge, c: on Fabric), which take in our crops. */
+	private static void cropsCountForCroptopia(GameTestHelper helper) {
+		helper.assertTrue(inCommonTag(VBItems.HOPS.get(), "hops"), "our hops in #hops");
+		helper.assertTrue(inCommonTag(VBItems.BARLEY.get(), "barley"), "our barley in #barley");
+		helper.assertTrue(inCommonTag(VBItems.RED_GRAPES.get(), "grapes"), "our red grapes in #grapes");
+		helper.assertTrue(inCommonTag(VBItems.WHITE_GRAPES.get(), "grapes"), "our white grapes in #grapes");
+		helper.succeed();
+	}
+
+	private static boolean inCommonTag(Item item, String path) {
+		ItemStack stack = new ItemStack(item);
+		return stack.is(TagKey.create(Registries.ITEM, new ResourceLocation("forge", path))) || stack.is(TagKey.create(Registries.ITEM, new ResourceLocation("c", path)));
+	}
+
+	private static Item croptopia(String path) {
+		return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(VBTags.CROPTOPIA, path)).orElseThrow();
 	}
 
 	/** One batch of a crop recipe on a lit campfire: every ingredient used up, 4 servings of the base, the right bucket form. */

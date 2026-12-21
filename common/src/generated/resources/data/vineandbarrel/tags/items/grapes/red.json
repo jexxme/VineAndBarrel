@@ -4,6 +4,10 @@
     {
       "id": "kaleidoscope_tavern:grape",
       "required": false
+    },
+    {
+      "id": "croptopia:grape",
+      "required": false
     }
   ]
 }

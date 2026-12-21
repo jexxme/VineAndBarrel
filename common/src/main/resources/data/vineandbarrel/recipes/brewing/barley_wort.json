@@ -2,10 +2,10 @@
   "type": "vineandbarrel:brewing",
   "recipe_book_tab": "worts",
   "ingredients": [
-    "vineandbarrel:barley",
-    "vineandbarrel:barley",
-    "vineandbarrel:barley",
-    "vineandbarrel:hops"
+    "#vineandbarrel:cooking/barley",
+    "#vineandbarrel:cooking/barley",
+    "#vineandbarrel:cooking/barley",
+    "#vineandbarrel:cooking/hops"
   ],
   "result": {
     "id": "vineandbarrel:barley_wort_bottle",
