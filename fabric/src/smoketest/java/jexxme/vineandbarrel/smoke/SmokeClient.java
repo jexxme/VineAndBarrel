@@ -712,6 +712,7 @@ public final class SmokeClient implements ClientModInitializer
 						}
 					}
 				} else if (mc.gui.screen() instanceof TitleScreen) {
+					record("every_mixin_applies", MixinTargets.problems());
 					LOGGER.info("Creating the smoke test world");
 					LevelSettings settings = new LevelSettings("V&B smoke test", GameType.CREATIVE,
 						new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
