@@ -23,6 +23,7 @@ Find your Minecraft version and your loader. Put the same file on the server and
 
 | Minecraft | NeoForge | Forge | Fabric |
 |:--|:--|:--|:--|
+| **26.4.1** | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.4.1-1.2.2%2Bneoforged.1/VineAndBarrel-26.4.1-1.2.2%2Bneoforged.1.jar) (beta) | — | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.4.1-1.2.2%2Bneoforged.1/VineAndBarrel-26.4.1-1.2.2%2Bfabric.1.jar) |
 | **26.3** | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.3-1.2.2%2Bneoforged.1/VineAndBarrel-26.3-1.2.2%2Bneoforged.1.jar) | — | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.3-1.2.2%2Bneoforged.1/VineAndBarrel-26.3-1.2.2%2Bfabric.1.jar) |
 | **26.2** | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.2-1.2.2%2Bneoforged.1/VineAndBarrel-26.2-1.2.2%2Bneoforged.1.jar) | — | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.2-1.2.2%2Bneoforged.1/VineAndBarrel-26.2-1.2.2%2Bfabric.1.jar) |
 | **26.1.2** | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.1.2-1.2.2%2Bneoforged.1/VineAndBarrel-26.1.2-1.2.2%2Bneoforged.1.jar) | — | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/26.1.2-1.2.2%2Bneoforged.1/VineAndBarrel-26.1.2-1.2.2%2Bfabric.1.jar) |
@@ -30,12 +31,15 @@ Find your Minecraft version and your loader. Put the same file on the server and
 | **1.21.1** | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/1.21.1-1.2.2%2Bneoforged.1/VineAndBarrel-1.21.1-1.2.2%2Bneoforged.1.jar) | — | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/1.21.1-1.2.2%2Bneoforged.1/VineAndBarrel-1.21.1-1.2.2%2Bfabric.1.jar) |
 | **1.20.1** | — | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/1.20.1-1.2.2%2Bforge.1/VineAndBarrel-1.20.1-1.2.2%2Bforge.1.jar) | ✅ [Vine & Barrel 1.2.2](https://github.com/jexxme/VineAndBarrel/releases/download/1.20.1-1.2.2%2Bforge.1/VineAndBarrel-1.20.1-1.2.2%2Bfabric.1.jar) |
 
+NeoForge for Minecraft 26.4.1 is still a beta itself, so our NeoForge file for it is marked beta too.
+
 Or pick from the full file list on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/vine-and-barrel/files).
 
 Each file needs at least:
 
 | Minecraft | NeoForge | Forge | Fabric Loader | [Fabric API](https://modrinth.com/mod/fabric-api) |
 |:--|:--|:--|:--|:--|
+| 26.4.1 | 26.4.1.4-beta | — | 0.20.1 | 0.170.0 |
 | 26.3 | 26.3.0.101 | — | 0.20.1 | 0.166.2 |
 | 26.2 | 26.2.0.93 | — | 0.20.1 | 0.161.0 |
 | 26.1.2 | 26.1.2.126 | — | 0.20.1 | 0.155.3 |
