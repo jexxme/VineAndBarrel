@@ -1,6 +1,5 @@
 package jexxme.vineandbarrel.data;
 
-import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.world.village.VillageData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -15,7 +14,7 @@ import java.util.concurrent.CompletableFuture;
 public class VBTradeTags extends TagsProvider<VillagerTrade>
 {
 	public VBTradeTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-		super(output, Registries.VILLAGER_TRADE, lookupProvider, VineAndBarrel.MODID);
+		super(output, Registries.VILLAGER_TRADE, lookupProvider);
 	}
 
 	@Override

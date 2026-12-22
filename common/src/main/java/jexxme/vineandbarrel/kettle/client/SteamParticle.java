@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.kettle.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.kettle.BrewKettleBlock;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -124,7 +125,7 @@ public class SteamParticle extends SingleQuadParticle
 
 	/** How far through its life the wisp is, 0 to 1, between ticks. */
 	private float life(float partialTick) {
-		return Mth.clamp((this.age + partialTick) / (float) this.lifetime, 0.0F, 1.0F);
+		return VBMath.clamp((this.age + partialTick) / (float) this.lifetime, 0.0F, 1.0F);
 	}
 
 	@Override
@@ -139,8 +140,8 @@ public class SteamParticle extends SingleQuadParticle
 	public void extract(QuadParticleRenderState state, Camera camera, float partialTick) {
 		// fades in over the first fifth, out over the last three fifths (the big late frames stay faint)
 		float t = this.life(partialTick);
-		float in = Mth.clamp(t / 0.2F, 0.0F, 1.0F);
-		float out = Mth.clamp((1.0F - t) / 0.6F, 0.0F, 1.0F);
+		float in = VBMath.clamp(t / 0.2F, 0.0F, 1.0F);
+		float out = VBMath.clamp((1.0F - t) / 0.6F, 0.0F, 1.0F);
 		float ceiling = Mth.lerp(partialTick, this.ceilingFadeO, this.ceilingFade);
 		this.alpha = this.maxAlpha * smooth(in) * smooth(out) * Math.max(0.0F, ceiling);
 		super.extract(state, camera, partialTick);

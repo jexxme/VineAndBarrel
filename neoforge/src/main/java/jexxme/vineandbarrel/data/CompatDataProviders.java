@@ -35,9 +35,9 @@ public final class CompatDataProviders
 
 	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
-		event.createProvider(CompatItemTags::new);
-		event.createProvider(HomeostaticDrinks::new);
-		event.createProvider(ThirstWasTakenDrinks::new);
+		event.addProvider(CompatItemTags::new);
+		event.addProvider(HomeostaticDrinks::new);
+		event.addProvider(ThirstWasTakenDrinks::new);
 	}
 
 	private static ResourceKey<Item> key(Item item) {
@@ -48,7 +48,7 @@ public final class CompatDataProviders
 	public static class CompatItemTags extends ItemTagsProvider
 	{
 		public CompatItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-			super(output, lookupProvider, VineAndBarrel.MODID);
+			super(output, lookupProvider);
 		}
 
 		@Override

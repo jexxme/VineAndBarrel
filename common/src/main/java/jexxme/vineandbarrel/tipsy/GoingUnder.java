@@ -1,9 +1,9 @@
 package jexxme.vineandbarrel.tipsy;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * The drink one too many doesn't knock you out on the spot (Jexxme, playtest 2: "im Real Life wäre das ja auch nicht so,
@@ -99,7 +99,7 @@ public final class GoingUnder
 
 	/** {@return how far gone under with this many ticks left before the blackout hits} */
 	public static float under(float ticksLeft) {
-		float t = Mth.clamp(1.0F - ticksLeft / TICKS, 0.0F, 1.0F);
+		float t = VBMath.clamp(1.0F - ticksLeft / TICKS, 0.0F, 1.0F);
 		// slow at first, then it takes you
 		return t * t;
 	}

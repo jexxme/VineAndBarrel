@@ -44,8 +44,8 @@
     "java": ">=25"
   },
   "breaks": {
-    "farmersdelight": "<26.3-3.6.21",
-    "jei": "<31.0.0.3"
+    "farmersdelight": "<26.4-3.6.32",
+    "jei": "<32.5.0.17"
   },
   "suggests": {
     "farmersdelight": "*",

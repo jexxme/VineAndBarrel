@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.watch.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientMannequin;
@@ -170,7 +171,7 @@ final class SceneFigure
 	}
 
 	private static float approach(float from, float to) {
-		return from + Mth.clamp(Mth.wrapDegrees(to - from), -TURN_SPEED, TURN_SPEED);
+		return from + VBMath.clamp(Mth.wrapDegrees(to - from), -TURN_SPEED, TURN_SPEED);
 	}
 
 	/** The figure itself: a client mannequin wearing the viewer's skin (or a default one), with no label under it. */

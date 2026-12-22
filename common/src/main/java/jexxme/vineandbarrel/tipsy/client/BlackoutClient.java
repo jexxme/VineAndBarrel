@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.tipsy.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.tipsy.Blackout;
 import jexxme.vineandbarrel.tipsy.BlackoutEnding;
@@ -75,7 +76,7 @@ public final class BlackoutClient
 		if (clock == null) {
 			CLOCK.put(player, new float[] {synced});
 		} else {
-			clock[0] = Mth.clamp(clock[0] - 1.0F, synced - 1.0F, synced + 1.0F);
+			clock[0] = VBMath.clamp(clock[0] - 1.0F, synced - 1.0F, synced + 1.0F);
 		}
 	}
 
@@ -297,7 +298,7 @@ public final class BlackoutClient
 		// Gone under first: the lids are already heavy, and close from there
 		float closed = Math.max(BlackoutPose.eyesClosed(left), carriedLids(player, left));
 		if (closed > 0.0F) {
-			drawLids(gui, Mth.clamp(closed, 0.0F, 1.0F));
+			drawLids(gui, VBMath.clamp(closed, 0.0F, 1.0F));
 		}
 	}
 

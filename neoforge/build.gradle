@@ -85,9 +85,8 @@ neoForge {
             systemProperty 'vineandbarrel.expectCompat', 'true' // compat_run_has_the_right_mods fails if one did not load
             // ...or if one is not the version gradle.properties (and so the wiki) names
             systemProperty 'vineandbarrel.compatVersions', [
-                toughasnails: project.tough_as_nails_version, homeostatic: project.homeostatic_version,
-                thirstwastaken2: project.thirst_was_taken_version, nutritionalbalance: project.nutritional_balance_version,
-                solonion: project.spice_of_life_version,
+                // 26.4: no Homeostatic, Thirst Was Taken 2 or Nutritional Balance (no build yet)
+                toughasnails: project.tough_as_nails_version, solonion: project.spice_of_life_version,
             ].collect { id, version -> "${id}=${version}" }.join(',')
             systemProperty 'vineandbarrel.testReport', file('build/test-reports/gametest-compat.xml').absolutePath
         }
@@ -149,8 +148,8 @@ dependencies {
 
     // AppleSkin: optional at runtime, set up like JEI and Jade. Only its API is compiled against (compat/appleskin, which
     // only loads when AppleSkin is installed); it is in every dev run, so the GameTests check the hook for real.
-    compileOnly "squeek.appleskin:appleskin-neoforge:${appleskin_version}:api"
-    localRuntime "squeek.appleskin:appleskin-neoforge:${appleskin_version}"
+    compileOnly "squeek.appleskin:appleskin-neoforge:${appleskin_neoforge_version}:api"
+    // localRuntime "squeek.appleskin:appleskin-neoforge:${appleskin_neoforge_version}" // back when it has a 26.4 build
 
     // Thirst and nutrition mods: Vine & Barrel ships plain data for them (tags and JSON, generated in compat/), no code.
     // Only the GameTest probes compile against them (gametest/ModCompatGameTests' nested *Probe classes, loaded only in
@@ -158,13 +157,17 @@ dependencies {
     def compatJars = [
         "maven.modrinth:tough-as-nails:${tough_as_nails_modrinth}",
         "maven.modrinth:glitchcore:${glitchcore_modrinth}",
-        "maven.modrinth:homeostatic:${homeostatic_modrinth}",
-        "maven.modrinth:thirst-was-taken-2:${thirst_was_taken_modrinth}",
-        "maven.modrinth:nutritional-balance:${nutritional_balance_modrinth}",
         "maven.modrinth:spice-of-life-onion:${spice_of_life_modrinth}",
         "maven.modrinth:creativecore:${creativecore_modrinth}",
     ]
     compatJars.each { compileOnly it; compatMods it }
+    // 26.4: no build yet; their 26.3 builds only compile the probes, the compat run doesn't install them
+    // (NeoForgeCompatProbes#compatRunMods)
+    [
+        "maven.modrinth:homeostatic:${homeostatic_modrinth}",
+        "maven.modrinth:thirst-was-taken-2:${thirst_was_taken_modrinth}",
+        "maven.modrinth:nutritional-balance:${nutritional_balance_modrinth}",
+    ].each { compileOnly it }
 }
 
 // The Farmer's Delight jar for runGameTestServerFd, a built FD Neoforged jar (MIT). Pass -PfdJar=<path> or set FD_JAR;

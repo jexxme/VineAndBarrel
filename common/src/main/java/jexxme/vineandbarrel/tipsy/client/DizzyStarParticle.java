@@ -8,6 +8,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * A gold star circling above the head of a blacked-out player, cartoon style. Spawned at the middle of the circle; it
@@ -75,7 +76,7 @@ public class DizzyStarParticle extends SingleQuadParticle
 		place();
 		this.setSprite(this.sprites.get(((this.age + twinkleOffset) / TWINKLE) % 2, 1));
 		int left = this.lifetime - this.age;
-		this.alpha = Mth.clamp(Math.min(this.age, left) / (float) FADE, 0.0F, 1.0F);
+		this.alpha = VBMath.clamp(Math.min(this.age, left) / (float) FADE, 0.0F, 1.0F);
 	}
 
 	/** Stars shine: always fully lit, even at night. */

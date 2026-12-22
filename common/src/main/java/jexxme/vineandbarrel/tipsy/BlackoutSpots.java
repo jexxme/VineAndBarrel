@@ -195,7 +195,7 @@ public final class BlackoutSpots
 
 	/** {@return whether this block lies in a piece of a generated village (a house, a street, a tavern)} */
 	public static boolean inVillage(ServerLevel level, BlockPos pos) {
-		return VillageStructures.villageAt(level, pos).isValid();
+		return VillageStructures.villageAt(level, pos) != null;
 	}
 
 	// ------------------------------------------------------------------ room to lie on the face

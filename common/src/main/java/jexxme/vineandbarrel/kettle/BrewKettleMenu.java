@@ -66,11 +66,11 @@ public class BrewKettleMenu extends RecipeBookMenu
 
 		for (int row = 0; row < 3; ++row) {
 			for (int column = 0; column < 9; ++column) {
-				this.addSlot(new Slot(playerInventory, 9 + row * 9 + column, 8 + column * 18, 84 + row * 18));
+				this.addSlot(new Slot(playerInventory, 9 + row * 9 + column, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
 			}
 		}
 		for (int column = 0; column < 9; ++column) {
-			this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142));
+			this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142, Slot.Section.HOTBAR));
 		}
 
 		this.addDataSlots(kettleData);
@@ -184,7 +184,7 @@ public class BrewKettleMenu extends RecipeBookMenu
 		List<Slot> gridSlots = new ArrayList<>(BrewKettleBlockEntity.INPUT_SLOTS);
 		for (int i = 0; i < BrewKettleBlockEntity.INPUT_SLOTS; i++) {
 			grid.setItem(i, blockEntity.stackIn(i));
-			gridSlots.add(new Slot(grid, i, 0, 0));
+			gridSlots.add(new Slot(grid, i, 0, 0, Slot.Section.INPUT));
 		}
 		RecipeInput gridInput = new RecipeInput()
 		{

@@ -35,10 +35,10 @@ public class BrewKettleRecipeBookComponent extends RecipeBookComponent<BrewKettl
 	/** Built when the screen opens, never statically: the holders aren't bound before that. */
 	private static List<TabInfo> tabs() {
 		return List.of(
-			new TabInfo(Items.COMPASS.getDefaultInstance(), Optional.empty(), KettleClient.searchTab()),
-			new TabInfo(BaseItems.SWEET_BERRY_JUICE.get().getDefaultInstance(), Optional.empty(), KettleRegistry.BREWING_JUICES.get()),
-			new TabInfo(BaseItems.BARLEY_WORT_BOTTLE.get().getDefaultInstance(), Optional.empty(), KettleRegistry.BREWING_WORTS.get()),
-			new TabInfo(KettleRegistry.kettleItem().getDefaultInstance(), Optional.empty(), KettleRegistry.BREWING_MISC.get()));
+			new TabInfo(Items.COMPASS.getDefaultInstance(), Optional.empty(), KettleClient.searchTab(), Component.translatable("gui.recipebook.tab.all")),
+			new TabInfo(BaseItems.SWEET_BERRY_JUICE.get(), KettleRegistry.BREWING_JUICES.get()),
+			new TabInfo(BaseItems.BARLEY_WORT_BOTTLE.get(), KettleRegistry.BREWING_WORTS.get()),
+			new TabInfo(KettleRegistry.kettleItem(), KettleRegistry.BREWING_MISC.get()));
 	}
 
 	@Override

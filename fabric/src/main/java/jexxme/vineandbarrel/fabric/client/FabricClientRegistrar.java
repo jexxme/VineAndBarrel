@@ -1,13 +1,15 @@
 package jexxme.vineandbarrel.fabric.client;
 
 import jexxme.vineandbarrel.fabric.FabricRecipeBook;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.ExtendedRecipeBookCategory;
 import jexxme.vineandbarrel.platform.client.ClientRegistrar;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -37,6 +39,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -45,7 +48,8 @@ final class FabricClientRegistrar implements ClientRegistrar
 {
 	@Override
 	public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void menuScreen(MenuType<M> type, ScreenFactory<M, U> factory) {
-		MenuScreens.<M, U>register(type, factory::create);
+		MenuScreens.ScreenConstructor<M, U> screen = factory::create;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Objects.requireNonNull(BuiltInRegistries.MENU.getKey(type)), screen);
 	}
 
 	@Override
@@ -64,9 +68,8 @@ final class FabricClientRegistrar implements ClientRegistrar
 	}
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
-		BlockEntityRendererRegistry.register((BlockEntityType<T>) type, provider);
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), provider);
 	}
 
 	@Override

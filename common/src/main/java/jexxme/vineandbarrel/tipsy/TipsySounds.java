@@ -7,9 +7,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+import jexxme.vineandbarrel.VBSounds;
 
 /**
  * Every sound Tipsy makes, in one place, so the sound work can change them without touching the levels or the
@@ -30,7 +33,7 @@ public final class TipsySounds
 	public static final float HEARTBEAT_VOLUME = 0.35F;
 
 	/** One sound with its volume and pitch. */
-	public record Sound(SoundEvent event, float volume, float pitch) {
+	public record Sound(@Nullable SoundEvent event, float volume, float pitch) {
 	}
 
 	private TipsySounds() {
@@ -47,37 +50,37 @@ public final class TipsySounds
 			animal.playAmbientSound();
 			return;
 		}
-		Sound sound = wakeSound(ending, ground);
+		Sound sound = wakeSound(entity.level(), ending, ground);
 		play(entity, sound.event(), sound.volume(), sound.pitch());
 	}
 
 	/** {@return the sound of waking up in this ending's place, lying on {@code ground} (the farmyard's animal aside)} */
-	public static Sound wakeSound(BlackoutEnding ending, BlockState ground) {
+	public static Sound wakeSound(Level level, BlackoutEnding ending, BlockState ground) {
 		return switch (ending.pose()) {
 			case BED -> new Sound(TipsyRegistry.WAKE_IN_BED_SOUND.value(), 0.6F, 0.9F);
 			case SEAT -> new Sound(SoundEvents.BOAT_PADDLE_WATER, 0.4F, 0.9F);
 			case GROUND -> {
-				SoundType type = soundOf(ground);
-				yield new Sound(type.getStepSound(), type.getVolume() * 0.5F, type.getPitch() * 0.8F);
+				BlockSoundSet type = soundOf(level, ground);
+				yield new Sound(VBSounds.of(type.stepSound()), type.volume() * 0.5F, type.pitch() * 0.8F);
 			}
 		};
 	}
 
 	/** Getting up at the end of a blackout (out of the bed, off the ground): a soft thud on the ground underfoot. */
 	public static void getUp(LivingEntity entity, BlackoutEnding.Pose pose, BlockState ground) {
-		Sound sound = getUpSound(pose, ground);
+		Sound sound = getUpSound(entity.level(), pose, ground);
 		if (sound != null) {
 			play(entity, sound.event(), sound.volume(), sound.pitch());
 		}
 	}
 
 	/** {@return the thud of getting up from {@code pose} onto {@code ground}, or null for none (still sitting in the boat)} */
-	public static @Nullable Sound getUpSound(BlackoutEnding.Pose pose, BlockState ground) {
+	public static @Nullable Sound getUpSound(Level level, BlackoutEnding.Pose pose, BlockState ground) {
 		if (pose == BlackoutEnding.Pose.SEAT) {
 			return null;
 		}
-		SoundType type = soundOf(ground);
-		return new Sound(type.getFallSound(), type.getVolume() * 0.5F, type.getPitch() * 0.75F);
+		BlockSoundSet type = soundOf(level, ground);
+		return new Sound(VBSounds.of(type.fallSound()), type.volume() * 0.5F, type.pitch() * 0.75F);
 	}
 
 	/**
@@ -93,14 +96,14 @@ public final class TipsySounds
 
 	/** A stumble's (and a trip's) first moment: the foot catches and scuffs over the ground. */
 	public static void stumble(LivingEntity entity, BlockState ground) {
-		SoundType sound = soundOf(ground);
-		play(entity, sound.getStepSound(), sound.getVolume() * 0.6F, sound.getPitch() * 0.75F);
+		BlockSoundSet sound = soundOf(entity.level(), ground);
+		play(entity, VBSounds.of(sound.stepSound()), sound.volume() * 0.6F, sound.pitch() * 0.75F);
 	}
 
 	/** A stumble's catch step: the foot finds the ground again. */
 	public static void catchStep(LivingEntity entity, BlockState ground) {
-		SoundType sound = soundOf(ground);
-		play(entity, sound.getStepSound(), sound.getVolume() * 0.45F, sound.getPitch() * 0.9F);
+		BlockSoundSet sound = soundOf(entity.level(), ground);
+		play(entity, VBSounds.of(sound.stepSound()), sound.volume() * 0.45F, sound.pitch() * 0.9F);
 	}
 
 	/**
@@ -113,17 +116,17 @@ public final class TipsySounds
 
 	/** A trip's thud: the body hits the ground. */
 	public static void trip(LivingEntity entity, BlockState ground) {
-		SoundType sound = soundOf(ground);
-		play(entity, sound.getFallSound(), sound.getVolume() * 0.8F, sound.getPitch() * 0.8F);
+		BlockSoundSet sound = soundOf(entity.level(), ground);
+		play(entity, VBSounds.of(sound.fallSound()), sound.volume() * 0.8F, sound.pitch() * 0.8F);
 		play(entity, SoundEvents.PLAYER_BIG_FALL, 0.7F, 0.95F);
 	}
 
-	private static SoundType soundOf(BlockState ground) {
-		return ground.isAir() ? SoundType.GRASS : ground.getSoundType();
+	private static BlockSoundSet soundOf(Level level, BlockState ground) {
+		return ground.isAir() ? level.registryAccess().getOrThrow(BlockSoundSets.GRASS).value() : ground.getSounds(level);
 	}
 
-	private static void play(LivingEntity entity, SoundEvent sound, float volume, float pitch) {
-		if (!entity.level().isClientSide()) {
+	private static void play(LivingEntity entity, @Nullable SoundEvent sound, float volume, float pitch) {
+		if (sound != null && !entity.level().isClientSide()) {
 			entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, entity.getSoundSource(), volume, pitch);
 		}
 	}

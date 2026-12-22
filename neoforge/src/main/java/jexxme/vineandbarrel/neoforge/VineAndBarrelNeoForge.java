@@ -60,7 +60,7 @@ public final class VineAndBarrelNeoForge
 		modEventBus.addListener(RegisterCauldronInteractionEvent.Dispatcher.class, event -> VBCauldrons.registerDispatchers(event::register));
 		modEventBus.addListener(RegisterCauldronInteractionEvent.Interaction.class, event -> VBCauldrons.addInteractions());
 		// A cauldron of a base stays a leatherworker's job site, like every vanilla cauldron
-		modEventBus.addListener(ExtendPoiTypesEvent.class, event -> VBCauldrons.all().forEach(cauldron -> event.addBlockToPoi(PoiTypes.LEATHERWORKER, cauldron)));
+		modEventBus.addListener(ExtendPoiTypesEvent.class, event -> VBCauldrons.all().forEach(cauldron -> event.addBlockToPoi(PoiTypes.LEATHERWORKER.unwrapKey().orElseThrow(), cauldron)));
 
 		IEventBus game = NeoForge.EVENT_BUS;
 		// Cheers! reaches bus listeners as the CheersEvent it always was

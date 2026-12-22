@@ -12,13 +12,13 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -260,11 +260,11 @@ public class WatchPathScreen extends Screen
 	// ------------------------------------------------------------------ drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor gui) {
 		extractBlurredBackground(gui);
 		extractMenuBackground(gui);
 		gui.fill(0, 0, width, height, 0x60000000);
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, ox, oy, ow, oh);
+		gui.blitSprite(GuiPipeline.TEXTURED, PANEL, ox, oy, ow, oh);
 		gui.fill(ox + 8, stageY, ox + ow - 8, stageY + stageH, STAGE);
 	}
 
@@ -301,10 +301,11 @@ public class WatchPathScreen extends Screen
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		int mouseX = gui.mouseX(), mouseY = gui.mouseY();
 		int next = nextForYou();
 		gui.text(font, title, ox + 8, oy + 6, TITLE_INK, false);
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, INSET, ox + 6, stageY - 2, ow - 12, stageH + 4);
+		gui.blitSprite(GuiPipeline.TEXTURED, INSET, ox + 6, stageY - 2, ow - 12, stageH + 4);
 		Component progress = progress();
 		gui.text(font, progress, progressX(progress), footerY + 18, TITLE_INK, false);
 
@@ -354,7 +355,7 @@ public class WatchPathScreen extends Screen
 			gui.text(font, steps, colX, cardY + 35, INK_MUTED, false);
 		}
 		gui.text(font, status(selected), colX, cardY + statusY(spot, cardWiki), statusColor(selected), true);
-		super.extractRenderState(gui, mouseX, mouseY, a);
+		super.extractRenderState(gui);
 		if (spotAt(mouseX, mouseY) >= 0) {
 			gui.requestCursor(CursorTypes.POINTING_HAND);
 		}
@@ -536,8 +537,8 @@ public class WatchPathScreen extends Screen
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float a) {
-			boolean lit = isHoveredOrFocused();
+		protected void extractContents(GuiGraphicsExtractor gui) {
+			boolean lit = isHighlighted();
 			gui.text(font, lit ? underlined : getMessage(), getX(), getY(), lit ? HIGHLIGHT : INK_MUTED, lit);
 		}
 	}

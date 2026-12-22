@@ -1,6 +1,7 @@
 package jexxme.vineandbarrel.watch;
 
 import com.mojang.datafixers.util.Either;
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.barrel.AgingBarrelBlockEntity;
 import jexxme.vineandbarrel.barrel.AgingRecipe;
 import jexxme.vineandbarrel.barrel.BarrelStatus;
@@ -106,7 +107,7 @@ public record WatchParts(Recipes recipes, Optional<Identifier> written, Optional
 	 * thirty, as a written one (a data pack's hundred-day wine would make the sky flicker)
 	 */
 	public float days(WatchScene.Timelapse lapse) {
-		return lapse.daysOf().flatMap(this::ticks).map(ticks -> net.minecraft.util.Mth.clamp(ticks / 24000.0F, 0.25F, 30.0F)).orElse(lapse.days());
+		return lapse.daysOf().flatMap(this::ticks).map(ticks -> jexxme.vineandbarrel.VBMath.clamp(ticks / 24000.0F, 0.25F, 30.0F)).orElse(lapse.days());
 	}
 
 	/** {@return the lang key a step shows here: the first variant whose item fits, else its own} */

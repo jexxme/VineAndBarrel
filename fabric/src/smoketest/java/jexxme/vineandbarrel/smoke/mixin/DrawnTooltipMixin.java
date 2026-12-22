@@ -20,7 +20,7 @@ abstract class DrawnTooltipMixin
 {
 	@Inject(method = "tooltip", at = @At("HEAD"))
 	private void vineandbarrel_smoke$drawn(Font font, List<ClientTooltipComponent> lines, int x, int y, ClientTooltipPositioner positioner,
-			@Nullable Identifier background, boolean focused, CallbackInfo ci) {
+			@Nullable Identifier background, int linesBeforeExtraSpace, CallbackInfo ci) {
 		SmokeClient.drawnTooltip(lines.size());
 	}
 }

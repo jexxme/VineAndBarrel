@@ -28,7 +28,8 @@ sourceSets {
         resources.srcDirs = []
     }
 }
-def withoutVb = sourceSets.main.runtimeClasspath - sourceSets.main.output - configurations.localRuntime
+// JEI, Jade and AppleSkin bring Fabric Loader and Fabric API along; those stay
+def withoutVb = sourceSets.main.runtimeClasspath - sourceSets.main.output - configurations.localRuntime.filter { !it.path.replace('\\', '/').contains('/net.fabricmc') }
 // Without Fabric API the project's Minecraft jar can't run (Loom injects Fabric API's interfaces and our class tweaker
 // into it), so the vanilla-on-the-wire client gets Loom's untouched one from the Gradle cache instead
 def plainMinecraft = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/${minecraft_version}/minecraft-merged-deobf-${minecraft_version}.jar")
@@ -65,6 +66,11 @@ def smokePort = 25599
 
 // The smoke server's Tipsy decay speed (the default is 90): the joined client must show it, not its own file's value
 def SMOKE_SERVER_SETTING = 'tipsy.secondsPerLevel=97'
+
+// Minecraft 26.4 tries Vulkan before OpenGL. GitHub's runners draw in software (verify.yml) and have no Vulkan, which the
+// game logs as an ERROR before it goes on with OpenGL: there the smoke clients start with OpenGL. Everywhere else they
+// keep the game's default. (The LAN host is started by startGameProcess, which gets this separately.)
+def smokeGraphics = providers.environmentVariable('LIBGL_ALWAYS_SOFTWARE').getOrElse('') == '1' ? ['--graphicsBackend', 'OPENGL'] : []
 
 loom {
     accessWidenerPath = project(':common').file('src/main/resources/vineandbarrel.classtweaker')
@@ -230,6 +236,7 @@ loom {
             // client unpacks them into its own run folder (its prepare task makes the folder; the servers have none).
             if (run.name.startsWith('smoke') && run.name != 'smokeDedicatedServer') {
                 property 'org.lwjgl.system.SharedLibraryExtractPath', project.file("${run.runDir}/natives").absolutePath
+                programArgs(*smokeGraphics)
             }
         }
     }
@@ -245,13 +252,17 @@ configurations {
 dependencies {
     fdRefabricated "maven.modrinth:farmers-delight-refabricated:${fd_refabricated_version}"
     [
+        "maven.modrinth:spice-of-life-onion:${spice_of_life_fabric_modrinth}",
+        "maven.modrinth:creativecore:${creativecore_fabric_modrinth}",
+    ].each { compileOnly it; compatMods it }
+    // 26.4.1: Tough As Nails' Fabric build only starts on 26.4, the others have no build yet (their 26.3 builds are used
+    // here). They only compile the probes, the compat run doesn't install them (FabricCompatProbes#compatRunMods)
+    [
         "maven.modrinth:tough-as-nails:${tough_as_nails_fabric_modrinth}",
         "maven.modrinth:glitchcore:${glitchcore_fabric_modrinth}",
         "maven.modrinth:homeostatic:${homeostatic_fabric_modrinth}",
         "maven.modrinth:thirst-was-taken-2:${thirst_was_taken_fabric_modrinth}",
-        "maven.modrinth:spice-of-life-onion:${spice_of_life_fabric_modrinth}",
-        "maven.modrinth:creativecore:${creativecore_fabric_modrinth}",
-    ].each { compileOnly it; compatMods it }
+    ].each { compileOnly it }
 }
 def prepareCompatRun = tasks.register('prepareCompatRun', Sync) {
     group = 'verification'
@@ -314,7 +325,10 @@ tasks.register('gameTestsAll') {
 // account, so they refuse it; and when many runners ask at once they answer with a timeout, "too many requests" (429)
 // or an error page instead, or cannot be reached at all. None of that says anything about the mod, so these lines are
 // never counted as errors, neither in a client's log nor in a server's output.
-def mojangServices = ~/com\.mojang\.authlib\.exceptions\.|Failed to request yggdrasil public key/
+// New in 26.4, and not about the mod either: Minecraft's friends service refuses the dev account ("Signaling authentication
+// rejected"), its new hardware report (oshi) logs an exception on a non-English Windows, and AppleSkin 3.0.10's hook
+// into JEI doesn't fit JEI 32.5 (AppleSkin skips it).
+def mojangServices = ~/com\.mojang\.authlib\.exceptions\.|Failed to request yggdrasil public key|CompletionException: MinecraftClientHttpException|^oshi\.ffm\.platform\.windows\.|appleskin\.jei\.mixins\.json/
 
 // Each smoke client's folder: a muted options.txt that never pauses when unfocused (the window is hidden), and only
 // the mods it should have (FD Refabricated in the -fd folders, none elsewhere).
@@ -433,7 +447,7 @@ def awaitExit = { Process process, String what ->
         doFirst {
             def ready = new File(hostDir, 'smoke/host-ready')
             ready.delete()
-            host[0] = startGameProcess("runSmokeHost${suffix}", hostDir, hostOut, [], [])
+            host[0] = startGameProcess("runSmokeHost${suffix}", hostDir, hostOut, [], smokeGraphics)
             watchUntilReady(host[0], ready, 'smoke host', hostOut)
             println "Smoke host${folder} is starting; the client joins once it is up"
         }

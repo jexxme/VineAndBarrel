@@ -2,6 +2,7 @@ package jexxme.vineandbarrel.watch.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.mixin.GuiGraphicsExtractorAccessor;
 import jexxme.vineandbarrel.platform.Services;
@@ -9,12 +10,12 @@ import jexxme.vineandbarrel.watch.WatchScene;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
@@ -236,7 +237,7 @@ public class WatchScreen extends Screen
 		chipsX = start;
 		SpriteIconButton path = addRenderableWidget(icon("watch/big/path", Component.translatable("watch.vineandbarrel.path"), 20, b -> openPath()));
 		path.setPosition(ox + ow - 8 - DONE_W - 4 - 20, rowY);
-		path.visible = WatchPathScreen.available();
+		path.setVisible(WatchPathScreen.available());
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> minecraft.gui.setScreen(outside(parent)))
 			.bounds(ox + ow - 8 - DONE_W, rowY, DONE_W, 20).build());
 
@@ -291,11 +292,11 @@ public class WatchScreen extends Screen
 	private void updateButtons() {
 		boolean playing = !player.isPaused() && !player.isFinished();
 		if (pauseButton != null && playButton != null) {
-			pauseButton.visible = playing;
-			playButton.visible = !playing && !player.isFinished();
+			pauseButton.setVisible(playing);
+			playButton.setVisible(!playing && !player.isFinished());
 		}
 		for (Button button : endButtons) {
-			button.visible = player.isFinished();
+			button.setVisible(player.isFinished());
 		}
 	}
 
@@ -353,7 +354,7 @@ public class WatchScreen extends Screen
 
 	/** {@return how far between two scene ticks it is now (the game's own partial tick stands still while it pauses)} */
 	private float partialTick() {
-		return Mth.clamp((Util.getNanos() - lastTick) / 50_000_000.0F, 0.0F, 1.0F);
+		return VBMath.clamp((Util.getNanos() - lastTick) / 50_000_000.0F, 0.0F, 1.0F);
 	}
 
 	@Override
@@ -369,16 +370,17 @@ public class WatchScreen extends Screen
 	// ------------------------------------------------------------------ drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor gui) {
 		extractBlurredBackground(gui);
 		extractMenuBackground(gui);
 		gui.fill(0, 0, width, height, 0x60000000);
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, ox, oy, ow, oh);
+		gui.blitSprite(GuiPipeline.TEXTURED, PANEL, ox, oy, ow, oh);
 		gui.fill(stageX, stageY, stageX + stageW, stageY + stageH, STAGE);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float frameTicks) {
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		int mouseX = gui.mouseX(), mouseY = gui.mouseY();
 		float a = partialTick();
 		// the title where a container has it, top left (watching the path: which station of how many)
 		int titleRoom = ow - 16;
@@ -400,7 +402,7 @@ public class WatchScreen extends Screen
 		((GuiGraphicsExtractorAccessor) gui).vineandbarrel$guiRenderState().addPicturesInPictureState(
 			new SceneRenderState(player, view, a, sx, sy, sx + sceneW(), sy + sceneH(), sceneScale(), player.isFinished() ? null : anchorBlock(a), null));
 		gui.nextStratum();
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, INSET, stageX - 2, stageY - 2, stageW + 4, stageH + 4);
+		gui.blitSprite(GuiPipeline.TEXTURED, INSET, stageX - 2, stageY - 2, stageW + 4, stageH + 4);
 
 		int topY = stageY + 8;
 		if (now != null && player.step() == nowStep && !player.isFinished()) {
@@ -424,7 +426,7 @@ public class WatchScreen extends Screen
 		}
 		extractRail(gui);
 		extractSteps(gui, mouseX, mouseY, a);
-		super.extractRenderState(gui, mouseX, mouseY, frameTicks);
+		super.extractRenderState(gui);
 		extractHover(gui, mouseX, mouseY);
 	}
 
@@ -504,7 +506,7 @@ public class WatchScreen extends Screen
 		}
 		// it fades in and rises a little, unless the player turned Distortion Effects off
 		float fade = minecraft.options.screenEffectScale().get() <= 0.0 ? 1.0F
-			: Mth.clamp((Util.getMillis() - stepShownAt) / (float) FADE_MS, 0.0F, 1.0F);
+			: VBMath.clamp((Util.getMillis() - stepShownAt) / (float) FADE_MS, 0.0F, 1.0F);
 		float alpha = 1.0F - (1.0F - fade) * (1.0F - fade);
 		int rise = Math.round((1.0F - alpha) * 4.0F);
 		List<FormattedCharSequence> lines = font.split(player.caption(), tagW - 2 * TAG_PAD);
@@ -516,15 +518,15 @@ public class WatchScreen extends Screen
 			int[] box = anchorBox(a, px, py);
 			// The knot sits on the edge of the outlined thing at the height the step names (the tap: low on the barrel), and
 			// the line runs straight out to the caption. It never crosses the thing, nor a figure (then it takes the other side).
-			int ky = Mth.clamp(py, box[1] + 3, box[3] - 3);
+			int ky = VBMath.clamp(py, box[1] + 3, box[3] - 3);
 			int right = box[2] + 16, left = box[0] - 16 - tagW;
 			boolean fitsRight = right + tagW <= stageX + stageW - 8 && !figureBetween(box[2], right + tagW, ky);
 			boolean fitsLeft = left >= stageX + 8 && !figureBetween(left, box[0], ky);
 			tagOnLeft = tagOnLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
-			x = Mth.clamp(tagOnLeft ? left : right, stageX + 8, stageX + stageW - 8 - tagW);
+			x = VBMath.clamp(tagOnLeft ? left : right, stageX + 8, stageX + stageW - 8 - tagW);
 			int kx = tagOnLeft ? box[0] : box[2];
-			y = Mth.clamp(ky - tagH / 2, stageY + 8, stageY + stageH - tagH - 8);
-			int lineY = Mth.clamp(ky, y + 3, y + tagH - 4);
+			y = VBMath.clamp(ky - tagH / 2, stageY + 8, stageY + stageH - tagH - 8);
+			int lineY = VBMath.clamp(ky, y + 3, y + tagH - 4);
 			int edge = tagOnLeft ? x + tagW : x;
 			int drawn = Math.round(alpha * Math.abs(edge - kx));
 			int x0 = tagOnLeft ? kx - drawn : kx, x1 = tagOnLeft ? kx : kx + drawn;
@@ -598,7 +600,7 @@ public class WatchScreen extends Screen
 			boolean current = i == player.step() && !player.isFinished();
 			boolean past = player.isFinished() || i < player.step();
 			Identifier sprite = Identifier.withDefaultNamespace(current || i == hovered ? "widget/button_highlighted" : past ? "widget/button" : "widget/button_disabled");
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, CHIP, CHIP);
+			gui.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, CHIP, CHIP);
 			if (current) {
 				gui.fill(x + 3, y + CHIP - 4, x + 3 + Math.round((CHIP - 6) * player.stepProgress(a)), y + CHIP - 3, INK);
 			}
@@ -647,7 +649,7 @@ public class WatchScreen extends Screen
 		List<ItemStack> held = player.heldItems();
 		int x = railX;
 		for (ItemStack stack : needs()) {
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x, railY, SLOT_SIZE, SLOT_SIZE);
+			gui.blitSprite(GuiPipeline.TEXTURED, SLOT, x, railY, SLOT_SIZE, SLOT_SIZE);
 			gui.item(stack, x + 1, railY + 1);
 			if (held.stream().anyMatch(h -> ItemStack.isSameItem(h, stack))) {
 				gui.outline(x - 1, railY - 1, SLOT_SIZE + 2, SLOT_SIZE + 2, INK);
@@ -779,7 +781,7 @@ public class WatchScreen extends Screen
 			return;
 		}
 		float day = lapse.get().dayFraction();
-		float light = Mth.clamp(Mth.sin(day * Mth.TWO_PI) * 1.6F + 0.5F, 0.0F, 1.0F);
+		float light = VBMath.clamp(Mth.sin(day * Mth.TWO_PI) * 1.6F + 0.5F, 0.0F, 1.0F);
 		gui.fill(stageX, stageY, stageX + stageW, stageY + stageH, (ARGB.srgbLerp(light, NIGHT, DAY) & 0xFFFFFF) | 0xA0000000);
 		boolean sunUp = day < 0.5F;
 		float along = sunUp ? day * 2.0F : (day - 0.5F) * 2.0F;
@@ -791,7 +793,7 @@ public class WatchScreen extends Screen
 		// (the texture's outer 18 of 64 pixels are black: at the top of the arc its glow begins 4 pixels into the stage)
 		int top = stageY - 14, low = stageY + Math.round(stageH * 0.38F) - size / 2;
 		int y = low - (int) (Mth.sin(along * Mth.PI) * (low - top));
-		gui.blit(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, sunUp ? SUN : MOON, x, y, 0.0F, 0.0F, size, size, size, size, ADDED);
+		gui.blit(GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA, sunUp ? SUN : MOON, x, y, 0.0F, 0.0F, size, size, size, size, ADDED);
 	}
 
 	private void extractEndCard(GuiGraphicsExtractor gui) {

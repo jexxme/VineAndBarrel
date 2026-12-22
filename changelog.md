@@ -1,5 +1,6 @@
 ## 1.2.2
 
+- Runs on Minecraft 26.4.1, on NeoForge and Fabric. NeoForge for 26.4 is still a beta, so our NeoForge file is marked beta too.
 - Worlds load again with gun packs for TaCZ and other mods' packs installed (Fabric). Before, the game could crash as you entered the world.
 - **Croptopia:** its barley and hops brew our worts, and its grapes brew Grape Juice. Croptopia makes its beer and wine from our crops too. Any other mod's barley and hops work in the kettle as well, if they carry the common tags.
 

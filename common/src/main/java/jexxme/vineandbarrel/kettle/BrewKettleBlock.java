@@ -101,7 +101,7 @@ public class BrewKettleBlock extends Block implements SimpleWaterloggedBlock, En
 		// K1: sneak + empty hand hangs the kettle from its handle (or puts it back on its feet), exactly like FD's pot
 		if (heldStack.isEmpty() && player.isShiftKeyDown() && !state.getValue(EXTENDED)) {
 			level.setBlockAndUpdate(pos, state.setValue(SUPPORT, state.getValue(SUPPORT) == KettleSupport.HANDLE ? trayState(level, pos) : KettleSupport.HANDLE));
-			level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.7F, 1.0F);
+			level.playSound(null, pos, SoundEvents.LANTERN.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.7F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}
 		return useKettle(heldStack, state, level, pos, player, hand);
@@ -300,7 +300,7 @@ public class BrewKettleBlock extends Block implements SimpleWaterloggedBlock, En
 
 	@Override
 	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	// ------------------------------------------------------------------ item, comparator (K7), block entity

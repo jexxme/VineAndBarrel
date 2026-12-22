@@ -22,8 +22,9 @@ public final class FabricCompatProbes implements CompatProbes
 {
 	@Override
 	public List<String> compatRunMods() {
-		return List.of(ModCompatGameTests.TOUGH_AS_NAILS, "glitchcore", ModCompatGameTests.HOMEOSTATIC, ModCompatGameTests.THIRST_WAS_TAKEN,
-			ModCompatGameTests.SPICE_OF_LIFE, "creativecore");
+		// 26.4: Homeostatic and Thirst Was Taken 2 have no build yet, and Tough As Nails' Fabric build only starts on 26.4,
+		// not on 26.4.1
+		return List.of(ModCompatGameTests.SPICE_OF_LIFE, "creativecore");
 	}
 
 	@Override

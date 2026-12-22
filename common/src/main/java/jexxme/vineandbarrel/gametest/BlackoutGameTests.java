@@ -367,21 +367,21 @@ public final class BlackoutGameTests
 		var hay = net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState();
 		var planks = net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState();
 		for (BlackoutEnding ending : BlackoutEnding.values()) {
-			var sound = jexxme.vineandbarrel.tipsy.TipsySounds.wakeSound(ending, hay);
+			var sound = jexxme.vineandbarrel.tipsy.TipsySounds.wakeSound(helper.getLevel(), ending, hay);
 			var expected = switch (ending.pose()) {
 				case BED -> TipsyRegistry.WAKE_IN_BED_SOUND.value();
 				case SEAT -> net.minecraft.sounds.SoundEvents.BOAT_PADDLE_WATER;
-				case GROUND -> hay.getSoundType().getStepSound();
+				case GROUND -> hay.getSounds(helper.getLevel()).stepSound().orElseThrow().value();
 			};
 			helper.assertTrue(sound.event() == expected, ending + " wakes up to " + sound.event().location());
 			helper.assertTrue(sound.volume() > 0.0F && sound.volume() <= 1.0F, ending + " is quiet: " + sound.volume());
 		}
-		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.wakeSound(BlackoutEnding.TAVERN, planks).event() == planks.getSoundType().getStepSound(),
+		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.wakeSound(helper.getLevel(), BlackoutEnding.TAVERN, planks).event() == planks.getSounds(helper.getLevel()).stepSound().orElseThrow().value(),
 			"the tavern's floorboards");
-		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.getUpSound(BlackoutEnding.Pose.SEAT, planks) == null, "no thud in the boat");
-		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.getUpSound(BlackoutEnding.Pose.GROUND, planks).event() == planks.getSoundType().getFallSound(),
+		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.getUpSound(helper.getLevel(), BlackoutEnding.Pose.SEAT, planks) == null, "no thud in the boat");
+		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.getUpSound(helper.getLevel(), BlackoutEnding.Pose.GROUND, planks).event() == planks.getSounds(helper.getLevel()).fallSound().orElseThrow().value(),
 			"a thud on the floor");
-		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.getUpSound(BlackoutEnding.Pose.BED, planks) != null, "out of bed onto the floor");
+		helper.assertTrue(jexxme.vineandbarrel.tipsy.TipsySounds.getUpSound(helper.getLevel(), BlackoutEnding.Pose.BED, planks) != null, "out of bed onto the floor");
 		helper.assertValueEqual(jexxme.vineandbarrel.tipsy.TipsySounds.HEARTBEAT_LEVEL, jexxme.vineandbarrel.tipsy.Tipsy.ABSOLUTE_MAX_LEVEL, "the heartbeat is Tipsy V's");
 		var volume = jexxme.vineandbarrel.tipsy.TipsyConfig.HEARTBEAT_VOLUME;
 		helper.assertTrue(volume.side() == jexxme.vineandbarrel.platform.ConfigValue.Side.CLIENT && volume.min() == 0.0 && volume.getDefault() == 1.0,
@@ -837,7 +837,7 @@ public final class BlackoutGameTests
 			helper.assertTrue(player.position().distanceTo(wake.spot()) < 0.01, "moved there");
 			helper.runAfterDelay(3, () -> {
 				helper.assertTrue(cow.getLookControl().isLookingAtTarget(), "the cow stares");
-				helper.assertTrue(Math.abs(cow.getLookControl().getWantedX() - player.getX()) < 0.01, "at the player");
+				helper.assertTrue(Math.abs(cow.getLookControl().getWantedPosition().x - player.getX()) < 0.01, "at the player");
 				helper.assertTrue(cow.getNavigation().isDone(), "and stands still");
 				Blackout.Scene scene = TipsyRegistry.BLACKOUT_SCENE.get(player);
 				Component line = Component.translatable(BlackoutEnding.FARMYARD.lineKey(0),

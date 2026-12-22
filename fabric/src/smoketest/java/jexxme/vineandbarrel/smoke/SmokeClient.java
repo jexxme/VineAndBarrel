@@ -560,7 +560,7 @@ public final class SmokeClient implements ClientModInitializer
 			}
 		}, null, "watch_tooltip", false));
 		steps.add(new Step("watch_it_opens_from_the_inventory", 20, mc ->
-			mc.keyboardHandler.keyPress(mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(InputConstants.KEY_G, 0, 0)),
+			mc.keyboardHandler.keyPress(mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(InputConstants.KEY_G, 0, 0, false)),
 			mc -> mc.gui.screen() instanceof WatchScreen ? null : "G over the barrel: the screen is " + mc.gui.screen(), null, false));
 		steps.add(new Step("watch_it_goes_back_to_the_inventory", 5, mc -> {
 			if (mc.gui.screen() != null) {
@@ -583,7 +583,7 @@ public final class SmokeClient implements ClientModInitializer
 			}
 		}, null, null, false));
 		steps.add(new Step("watch_it_opens_for_the_wort", 20, mc ->
-			mc.keyboardHandler.keyPress(mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(InputConstants.KEY_G, 0, 0)), mc -> {
+			mc.keyboardHandler.keyPress(mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(InputConstants.KEY_G, 0, 0, false)), mc -> {
 			if (!(mc.gui.screen() instanceof WatchScreen screen)) {
 				return "G over the wort bucket: the screen is " + mc.gui.screen();
 			}

@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -68,9 +67,9 @@ public final class WatchClient
 		}
 		ItemStack hovered = jeiHovered.get();
 		if (hovered.isEmpty() && screen instanceof AbstractContainerScreen<?> container) {
-			Slot slot = ((AbstractContainerScreenAccessor) container).vineandbarrel$hoveredSlot();
+			var slot = ((AbstractContainerScreenAccessor) container).vineandbarrel$hoveredSlot();
 			if (slot != null) {
-				hovered = slot.getItem();
+				hovered = slot.slot().getItem();
 			}
 		}
 		Optional<net.minecraft.resources.Identifier> scene = WatchIndex.INSTANCE.forItem(hovered);

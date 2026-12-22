@@ -2,7 +2,6 @@ package jexxme.vineandbarrel.tipsy;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -17,6 +16,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * Rowdy (from Tipsy IV, playtest 1): now and then you are spoiling for a fight ({@link #ITCH}), and the first one in
@@ -113,7 +113,7 @@ public final class Rowdy
 		if (start < 0L) {
 			return 0.0F;
 		}
-		float t = Mth.clamp((player.level().getGameTime() - start + partial) / WINDUP, 0.0F, 1.0F);
+		float t = VBMath.clamp((player.level().getGameTime() - start + partial) / WINDUP, 0.0F, 1.0F);
 		return t * (2.0F - t);
 	}
 

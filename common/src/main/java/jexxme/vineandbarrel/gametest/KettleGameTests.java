@@ -1011,7 +1011,7 @@ public final class KettleGameTests
 			Consumable consumable = stack.get(DataComponents.CONSUMABLE);
 			helper.assertTrue(consumable != null, juice + " is drinkable");
 			helper.assertValueEqual(consumable.animation(), ItemUseAnimation.DRINK, "drink animation");
-			helper.assertTrue(consumable.sound().value() == SoundEvents.GENERIC_DRINK.value(), "vanilla drink sound");
+			helper.assertTrue(consumable.sound().orElseThrow().value() == SoundEvents.GENERIC_DRINK.value(), "vanilla drink sound");
 			helper.assertTrue(stack.get(DataComponents.FOOD) != null && stack.get(DataComponents.FOOD).canAlwaysEat(), "light food, always drinkable");
 			helper.assertValueEqual(stack.getMaxStackSize(), 16, "stack size");
 

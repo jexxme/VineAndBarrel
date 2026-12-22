@@ -1,6 +1,9 @@
 package jexxme.vineandbarrel.tipsy.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.tipsy.Blackout;
 import jexxme.vineandbarrel.tipsy.Tipsy;
@@ -11,7 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -33,7 +37,8 @@ public final class DrunkEyes
 	/** The texture the shader reads its strengths from (the post effect's "Params" input). */
 	private static final Identifier PARAMS = VineAndBarrel.id("textures/effect/tipsy_eyes.png");
 
-	private static @Nullable DynamicTexture params;
+	private static @Nullable NativeImage params;
+	private static @Nullable TextureResources texture;
 	private static TipsyEyes.Look look = TipsyEyes.Look.NONE;
 	private static float squint;
 	/** How blurred signs look now (0 sharp .. 1), eased. */
@@ -121,28 +126,27 @@ public final class DrunkEyes
 	private static int withAlpha(int color, float alpha) {
 		// the sign's colours come without alpha (fully there)
 		int base = (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
-		return ARGB.color(Math.round(ARGB.alpha(base) * Mth.clamp(alpha, 0.0F, 1.0F)), base);
+		return ARGB.color(Math.round(ARGB.alpha(base) * VBMath.clamp(alpha, 0.0F, 1.0F)), base);
 	}
 
 	/** Writes the look into the texture the shader reads (made the first time it is needed). */
 	private static void write(TipsyEyes.Look look) {
 		int pixel = channel(look.glare() / TipsyEyes.MOST_GLARE) << 24 | channel(look.split()) << 16 | channel(look.ghost()) << 8
 			| channel(look.edges());
-		DynamicTexture texture = params;
-		if (texture == null) {
-			texture = new DynamicTexture(() -> "Tipsy eyes", 1, 1, true);
-			Minecraft.getInstance().getTextureManager().register(PARAMS, texture);
-			params = texture;
-			written = -1;
+		if (params == null || texture == null) {
+			params = new NativeImage(1, 1, true);
+			texture = TextureResources.from2dImage(() -> "Tipsy eyes", params);
+			Minecraft.getInstance().getTextureManager().registerProvider(PARAMS, new ExternalTextureProvider(texture));
+			written = 0;
 		}
 		if (pixel != written) {
-			texture.getPixels().setPixel(0, 0, pixel);
-			texture.upload();
+			params.setPixel(0, 0, pixel);
+			params.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture());
 			written = pixel;
 		}
 	}
 
 	private static int channel(float value) {
-		return Math.round(Mth.clamp(value, 0.0F, 1.0F) * 255.0F);
+		return Math.round(VBMath.clamp(value, 0.0F, 1.0F) * 255.0F);
 	}
 }

@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.kettle;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.platform.Services;
 import jexxme.vineandbarrel.platform.hooks.DataPacketReceiver;
 import com.google.common.collect.Lists;
@@ -10,7 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -204,13 +205,13 @@ public class BrewKettleBlockEntity extends BlockEntity implements MenuProvider, 
 				brewing = true;
 				changed = kettle.processBrewing(level, recipe, sets, fires);
 			} else {
-				kettle.brewTime = Mth.clamp(kettle.brewTime - 2, 0, kettle.brewTimeTotal);
+				kettle.brewTime = VBMath.clamp(kettle.brewTime - 2, 0, kettle.brewTimeTotal);
 			}
 		} else {
 			// Cold or empty: let go of the last match, so a reload's old recipes aren't kept alive by idle kettles
 			kettle.forgetMatch();
 			if (kettle.brewTime > 0) {
-				kettle.brewTime = Mth.clamp(kettle.brewTime - 2, 0, kettle.brewTimeTotal);
+				kettle.brewTime = VBMath.clamp(kettle.brewTime - 2, 0, kettle.brewTimeTotal);
 			}
 		}
 
@@ -896,7 +897,7 @@ public class BrewKettleBlockEntity extends BlockEntity implements MenuProvider, 
 		if (servings <= 0) {
 			return 0;
 		}
-		return Mth.clamp(Mth.ceil(servings * (float) BrewKettleBlock.MAX_FILL / MAX_SERVINGS), 1, BrewKettleBlock.MAX_FILL);
+		return VBMath.clamp(Mth.ceil(servings * (float) BrewKettleBlock.MAX_FILL / MAX_SERVINGS), 1, BrewKettleBlock.MAX_FILL);
 	}
 
 	/** The sight glass's level (0 to {@link BrewKettlePartBlock#MAX_LEVEL}) for a brew of this many servings, never 0 while any is left. */
@@ -904,7 +905,7 @@ public class BrewKettleBlockEntity extends BlockEntity implements MenuProvider, 
 		if (servings <= 0) {
 			return 0;
 		}
-		return Mth.clamp(Mth.ceil(servings * (float) BrewKettlePartBlock.MAX_LEVEL / capacity), 1, BrewKettlePartBlock.MAX_LEVEL);
+		return VBMath.clamp(Mth.ceil(servings * (float) BrewKettlePartBlock.MAX_LEVEL / capacity), 1, BrewKettlePartBlock.MAX_LEVEL);
 	}
 
 	/** How far the current batch is (0 when nothing brews), out of {@link #getBrewTimeTotal()}. */
@@ -933,7 +934,7 @@ public class BrewKettleBlockEntity extends BlockEntity implements MenuProvider, 
 			}
 		}
 		fullness /= inventory.size();
-		return Mth.clamp(Mth.floor(fullness * 14.0F) + (filledSlots > 0 ? 1 : 0), 0, 15);
+		return VBMath.clamp(Mth.floor(fullness * 14.0F) + (filledSlots > 0 ? 1 : 0), 0, 15);
 	}
 
 	/** Everything but the brew, which stays in the kettle item when it is broken (K6). */
@@ -1088,7 +1089,7 @@ public class BrewKettleBlockEntity extends BlockEntity implements MenuProvider, 
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
 			TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
 			writeSyncData(output);

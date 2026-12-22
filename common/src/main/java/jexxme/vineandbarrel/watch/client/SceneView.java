@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.watch.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.watch.WatchScene;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
@@ -31,11 +32,11 @@ public final class SceneView
 
 	void turn(float dYaw, float dPitch) {
 		yaw = Mth.wrapDegrees(yaw + dYaw);
-		pitch = Mth.clamp(pitch + dPitch, MIN_PITCH, MAX_PITCH);
+		pitch = VBMath.clamp(pitch + dPitch, MIN_PITCH, MAX_PITCH);
 	}
 
 	void zoomBy(float factor) {
-		zoom = Mth.clamp(zoom * factor, MIN_ZOOM, MAX_ZOOM);
+		zoom = VBMath.clamp(zoom * factor, MIN_ZOOM, MAX_ZOOM);
 	}
 
 	void reset() {

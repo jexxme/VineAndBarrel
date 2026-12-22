@@ -12,9 +12,9 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.core.component.DataComponentType;
@@ -88,7 +88,7 @@ public final class KettleRegistry
 			case WEATHERED -> MapColor.WARPED_STEM;
 			case OXIDIZED -> MapColor.WARPED_NYLIUM;
 		};
-		return BlockBehaviour.Properties.of().mapColor(color).strength(0.5F, 6.0F).sound(SoundType.COPPER)
+		return BlockBehaviour.Properties.of().mapColor(color).strength(0.5F, 6.0F).sound(BlockSoundSets.COPPER)
 			.noOcclusion();
 	}
 

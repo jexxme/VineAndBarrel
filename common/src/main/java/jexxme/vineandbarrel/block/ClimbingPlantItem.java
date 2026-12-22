@@ -2,16 +2,15 @@ package jexxme.vineandbarrel.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import jexxme.vineandbarrel.VBSounds;
 
 /**
  * Grapes, white grapes and hops: they plant their bush like sweet berries, and also straight into a fence, wall, upright
@@ -34,8 +33,7 @@ public class ClimbingPlantItem extends BlockItem
 			if (root.canSurvive(level, pos)) {
 				if (level instanceof ServerLevel) {
 					VineOnSupportBlock.place(level, pos, root, support, true, true);
-					SoundType sound = bush.defaultBlockState().getSoundType();
-					level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+					VBSounds.playPlaceSound(level, pos, bush.defaultBlockState());
 					Player player = context.getPlayer();
 					level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, level.getBlockState(pos)));
 					if (player != null) {

@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.watch.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.barrel.AgingBarrelBlock;
 import jexxme.vineandbarrel.barrel.AgingBarrelBlockEntity;
@@ -32,7 +33,6 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -206,12 +206,12 @@ public final class ScenePlayer
 
 	/** {@return how far through the current step it is, 0 to 1} */
 	public float stepProgress(float partialTick) {
-		return Mth.clamp((tick + (paused || finished ? 0.0F : partialTick)) / stepTicks(), 0.0F, 1.0F);
+		return VBMath.clamp((tick + (paused || finished ? 0.0F : partialTick)) / stepTicks(), 0.0F, 1.0F);
 	}
 
 	/** Starts a step from its beginning: the stage as the steps before it left it. */
 	public void jumpTo(int index) {
-		step = Mth.clamp(index, 0, scene.steps().size() - 1);
+		step = VBMath.clamp(index, 0, scene.steps().size() - 1);
 		tick = 0;
 		finished = false;
 		world.clear();
@@ -493,7 +493,7 @@ public final class ScenePlayer
 		float now = tick + (paused || finished ? 0.0F : partialTick);
 		for (WatchScene.Action action : currentStep().actions()) {
 			if (action instanceof WatchScene.Timelapse lapse && now >= lapse.at() && now <= lapse.end()) {
-				return Optional.of(new Lapse(parts.days(lapse), Mth.clamp((now - lapse.at()) / lapse.ticks(), 0.0F, 1.0F)));
+				return Optional.of(new Lapse(parts.days(lapse), VBMath.clamp((now - lapse.at()) / lapse.ticks(), 0.0F, 1.0F)));
 			}
 		}
 		return Optional.empty();

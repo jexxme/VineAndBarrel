@@ -23,6 +23,11 @@ public interface CompatProbes
 	/** The compat run's mods on this loader (with the libraries they need): the ones that have a build for it. */
 	List<String> compatRunMods();
 
+	/** Whether AppleSkin has a build for this loader and Minecraft version, and so is in every dev run. */
+	default boolean appleSkinInDevRuns() {
+		return true;
+	}
+
 	/** Makes a GameTest player's connection look like a real client's, so mods can sync their data to it. */
 	void prepareMockConnection(Connection connection);
 

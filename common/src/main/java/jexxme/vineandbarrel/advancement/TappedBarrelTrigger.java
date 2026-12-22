@@ -25,7 +25,7 @@ public class TappedBarrelTrigger extends SimpleCriterionTrigger<TappedBarrelTrig
 
 	public void trigger(ServerPlayer player, BlockPos barrel, boolean aged, boolean homeBrewed) {
 		// a tavern's cellar counts: it lies under the tavern piece's box
-		boolean inVillage = jexxme.vineandbarrel.world.village.VillageStructures.villageAt(player.level(), barrel).isValid();
+		boolean inVillage = jexxme.vineandbarrel.world.village.VillageStructures.villageAt(player.level(), barrel) != null;
 		trigger(player, aged, inVillage, homeBrewed);
 	}
 

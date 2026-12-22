@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Data generation for 26.3 ({@code ./gradlew runData}, writes {@code src/generated/resources}), set up like FD's:
+ * Data generation for 26.4 ({@code ./gradlew runData}, writes {@code src/generated/resources}), set up like FD's:
  * recipes, loot tables and advancements are datapack registry entries; tags, data maps and models are classic providers. Worldgen
  * (features, placed features, biome modifiers) and the language file are hand-written in {@code src/main/resources}.
  * Client-only because the data run is a client data run and the models need client classes.
@@ -73,13 +73,14 @@ public final class VBDataGenerators
 
 	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
-		event.createBlockAndItemTags(VBTagProviders.Blocks::new, (output, lookup, blockTags) -> new VBTagProviders.Items(output, lookup));
-		event.createProvider(VBTagProviders.Biomes::new);
-		event.createProvider(DataMaps::new);
-		event.createProvider(VBModels::new);
-		event.createProvider(VBTradeTags::new);
-		event.createProvider(VBLootModifiers::new);
-		event.createProvider(FdRecipes::new);
+		event.addProvider(VBTagProviders.Blocks::new);
+		event.addProvider(VBTagProviders.Items::new);
+		event.addProvider(VBTagProviders.Biomes::new);
+		event.addProvider(DataMaps::new);
+		event.addProvider(VBModels::new);
+		event.addProvider(VBTradeTags::new);
+		event.addProvider(VBLootModifiers::new);
+		event.addProvider(FdRecipes::new);
 	}
 
 	/** Farmers pick up barley seeds, so they must be able to compost them too (as FD does for its seeds). */

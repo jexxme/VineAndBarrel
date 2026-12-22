@@ -4,7 +4,7 @@
     },
     "passes": [
         {
-            "vertex_shader": "minecraft:core/screenquad",
+            "vertex_shader": "minecraft:core/screentriangle",
             "fragment_shader": "vineandbarrel:post/tipsy_eyes",
             "inputs": [
                 {
@@ -22,7 +22,7 @@
             "output": "swap"
         },
         {
-            "vertex_shader": "minecraft:core/screenquad",
+            "vertex_shader": "minecraft:core/screentriangle",
             "fragment_shader": "minecraft:post/blit",
             "inputs": [
                 {

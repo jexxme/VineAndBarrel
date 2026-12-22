@@ -118,7 +118,7 @@ public final class VineAndBarrelFabric implements ModInitializer
 				// A cauldron of a base stays a leatherworker's job site, like every vanilla cauldron: vanilla's own state
 				// map, once the point-of-interest types exist (NeoForge: ExtendPoiTypesEvent)
 				leatherworkerStatesAdded = true;
-				PoiTypes.registerBlockStates(BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.LEATHERWORKER), VBCauldrons.states());
+				PoiTypes.registerBlockStates(PoiTypes.LEATHERWORKER, VBCauldrons.states());
 				// The tavern keeper's job site: every Brew Kettle (NeoForge fills this map as the type is registered)
 				PoiTypes.registerBlockStates(BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(jexxme.vineandbarrel.world.village.TavernKeeper.JOB_SITE),
 					jexxme.vineandbarrel.world.village.TavernKeeper.kettleStates());

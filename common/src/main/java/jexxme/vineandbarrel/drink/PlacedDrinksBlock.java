@@ -133,9 +133,9 @@ public class PlacedDrinksBlock extends Block implements EntityBlock, PlayerDestr
 		drinks.setItem(spot, ItemStack.EMPTY);
 		PlacedDrink kind = PlacedDrink.of(taken);
 		if (kind != null && kind.isMug()) {
-			level.playSound(null, pos, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 0.6F, 1.1F);
+			level.playSound(null, pos, SoundEvents.DECORATED_POT.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 0.6F, 1.1F);
 		} else {
-			level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.6F, 1.3F);
+			level.playSound(null, pos, SoundEvents.GLASS.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 0.6F, 1.3F);
 		}
 		if (drinks.count() == 0) {
 			level.removeBlock(pos, false);
@@ -231,7 +231,7 @@ public class PlacedDrinksBlock extends Block implements EntityBlock, PlayerDestr
 
 	@Override
 	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override

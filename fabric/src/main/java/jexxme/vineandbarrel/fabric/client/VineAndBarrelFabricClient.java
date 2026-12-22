@@ -22,8 +22,11 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.crafting.RecipeMap;
+import java.util.function.BiConsumer;
 
 /** The client side on Fabric: the common client classes' registrations and hooks, wired to Fabric API's client events. */
 public final class VineAndBarrelFabricClient implements ClientModInitializer
@@ -60,9 +63,9 @@ public final class VineAndBarrelFabricClient implements ClientModInitializer
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SLEEP, TipsyClient.VISION_LAYER.withSuffix("_hidden_hud"), unlessHidden(true, TipsyClient::renderVision));
 		HudElementRegistry.attachElementAfter(TipsyClient.VISION_LAYER.withSuffix("_hidden_hud"), BlackoutClient.LAYER.withSuffix("_hidden_hud"), unlessHidden(true, BlackoutClient::renderBlackout));
 		// In a blackout's bed the eyes are opening: no darkening sleep overlay (NeoForge: the layer's Pre event)
-		HudElementRegistry.replaceElement(VanillaHudElements.SLEEP, sleep -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.SLEEP, sleep -> graphics -> {
 			if (!BlackoutClient.hidesSleepOverlay()) {
-				sleep.extractRenderState(graphics, delta);
+				sleep.extractRenderState(graphics);
 			}
 		});
 
@@ -82,10 +85,11 @@ public final class VineAndBarrelFabricClient implements ClientModInitializer
 	}
 
 	/** {@code element}, drawn only while the HUD is hidden with F1 ({@code hidden}) or only while it is shown. */
-	private static HudElement unlessHidden(boolean hidden, HudElement element) {
-		return (graphics, delta) -> {
-			if (Minecraft.getInstance().gui.hud.isHidden() == hidden) {
-				element.extractRenderState(graphics, delta);
+	private static HudElement unlessHidden(boolean hidden, BiConsumer<GuiGraphicsExtractor, DeltaTracker> element) {
+		return graphics -> {
+			Minecraft minecraft = Minecraft.getInstance();
+			if (minecraft.gui.hud.isHidden() == hidden) {
+				element.accept(graphics, minecraft.getDeltaTracker());
 			}
 		};
 	}

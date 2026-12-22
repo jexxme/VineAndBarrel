@@ -20,8 +20,13 @@ public final class NeoForgeCompatProbes implements CompatProbes
 {
 	@Override
 	public List<String> compatRunMods() {
-		return List.of(ModCompatGameTests.TOUGH_AS_NAILS, "glitchcore", ModCompatGameTests.HOMEOSTATIC, ModCompatGameTests.THIRST_WAS_TAKEN,
-			ModCompatGameTests.NUTRITIONAL_BALANCE, ModCompatGameTests.SPICE_OF_LIFE, "creativecore");
+		// 26.4: Homeostatic, Thirst Was Taken 2 and Nutritional Balance have no build yet
+		return List.of(ModCompatGameTests.TOUGH_AS_NAILS, "glitchcore", ModCompatGameTests.SPICE_OF_LIFE, "creativecore");
+	}
+
+	@Override
+	public boolean appleSkinInDevRuns() {
+		return false; // 26.4: no NeoForge build yet
 	}
 
 	@Override

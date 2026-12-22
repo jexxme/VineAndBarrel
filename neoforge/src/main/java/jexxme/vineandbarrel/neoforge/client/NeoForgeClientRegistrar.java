@@ -1,6 +1,12 @@
 package jexxme.vineandbarrel.neoforge.client;
 
 import jexxme.vineandbarrel.platform.client.ClientRegistrar;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.ExtendedRecipeBookCategory;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.KeyMapping;
@@ -24,18 +30,17 @@ import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterRecipeBookSearchCategoriesEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -45,12 +50,10 @@ import java.util.function.Supplier;
  */
 final class NeoForgeClientRegistrar implements ClientRegistrar
 {
-	private @Nullable RegisterMenuScreensEvent screens;
+	private @Nullable RegisterEvent registry;
 	private @Nullable RegisterRecipeBookSearchCategoriesEvent recipeBook;
-	private @Nullable RegisterParticleProvidersEvent particles;
 	private @Nullable RegisterClientTooltipComponentFactoriesEvent tooltips;
 	private RegisterColorHandlersEvent.@Nullable BlockTintSources tints;
-	private EntityRenderersEvent.@Nullable RegisterRenderers renderers;
 	private @Nullable RegisterPictureInPictureRenderersEvent pictures;
 	private @Nullable RegisterKeyMappingsEvent keys;
 	private @Nullable AddClientReloadListenersEvent reloads;
@@ -58,21 +61,27 @@ final class NeoForgeClientRegistrar implements ClientRegistrar
 	private NeoForgeClientRegistrar() {
 	}
 
-	static NeoForgeClientRegistrar screens(RegisterMenuScreensEvent event) {
+	/** Whether this is one of the client registries our classes register to. */
+	static boolean isOurs(ResourceKey<? extends Registry<?>> key) {
+		return key == ClientRegistries.MENU_SCREEN || key == ClientRegistries.PARTICLE_PROVIDER || key == ClientRegistries.BLOCK_ENTITY_RENDERER;
+	}
+
+	static NeoForgeClientRegistrar registry(RegisterEvent event) {
 		NeoForgeClientRegistrar registrar = new NeoForgeClientRegistrar();
-		registrar.screens = event;
+		registrar.registry = event;
 		return registrar;
+	}
+
+	/** Into a client registry under the id of what it belongs to, as the game looks it up; nothing if the event is for another registry. */
+	private <A, B> void register(ResourceKey<? extends Registry<B>> clientRegistry, Registry<A> owners, A owner, Supplier<B> entry) {
+		if (registry != null) {
+			registry.register(clientRegistry, Objects.requireNonNull(owners.getKey(owner)), entry);
+		}
 	}
 
 	static NeoForgeClientRegistrar recipeBook(RegisterRecipeBookSearchCategoriesEvent event) {
 		NeoForgeClientRegistrar registrar = new NeoForgeClientRegistrar();
 		registrar.recipeBook = event;
-		return registrar;
-	}
-
-	static NeoForgeClientRegistrar particles(RegisterParticleProvidersEvent event) {
-		NeoForgeClientRegistrar registrar = new NeoForgeClientRegistrar();
-		registrar.particles = event;
 		return registrar;
 	}
 
@@ -85,12 +94,6 @@ final class NeoForgeClientRegistrar implements ClientRegistrar
 	static NeoForgeClientRegistrar tints(RegisterColorHandlersEvent.BlockTintSources event) {
 		NeoForgeClientRegistrar registrar = new NeoForgeClientRegistrar();
 		registrar.tints = event;
-		return registrar;
-	}
-
-	static NeoForgeClientRegistrar renderers(EntityRenderersEvent.RegisterRenderers event) {
-		NeoForgeClientRegistrar registrar = new NeoForgeClientRegistrar();
-		registrar.renderers = event;
 		return registrar;
 	}
 
@@ -114,16 +117,14 @@ final class NeoForgeClientRegistrar implements ClientRegistrar
 
 	@Override
 	public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void menuScreen(MenuType<M> type, ScreenFactory<M, U> factory) {
-		if (screens != null) {
-			screens.register(type, factory::create);
-		}
+		MenuScreens.ScreenConstructor<M, U> screen = factory::create;
+		register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU, type, () -> screen);
 	}
 
 	@Override
 	public <T extends ParticleOptions> void particle(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> provider) {
-		if (particles != null) {
-			particles.registerSpriteSet(type, provider::apply);
-		}
+		register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE, type,
+			() -> ParticleResources.instantiateSpriteParticleRegistration(type, provider::apply));
 	}
 
 	@Override
@@ -142,9 +143,7 @@ final class NeoForgeClientRegistrar implements ClientRegistrar
 
 	@Override
 	public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
-		if (renderers != null) {
-			renderers.registerBlockEntityRenderer(type, provider);
-		}
+		register(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE, type, () -> provider);
 	}
 
 	@Override

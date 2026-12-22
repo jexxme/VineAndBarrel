@@ -732,6 +732,12 @@ public final class BarrelGameTests
 		});
 	}
 
+	/** One dispense, as a powered dispenser does it. */
+	private static ItemStack dispense(BlockSource source, ItemStack stack) {
+		var behaviors = ((jexxme.vineandbarrel.mixin.DispenserBlockAccessor) source.state().getBlock()).vineandbarrel$getDispenseMethods(source.level(), stack);
+		return net.minecraft.core.dispenser.DispenseBehavior.dispense(behaviors, source, stack);
+	}
+
 	/** B13: a dispenser pours bases in and taps with empty vessels; the wrong vessel stays; elsewhere it dispenses as before. */
 	private static void dispensers(GameTestHelper helper) {
 		BlockPos dispenserPos = new BlockPos(1, 1, 2);
@@ -742,10 +748,10 @@ public final class BarrelGameTests
 		BlockSource source = new BlockSource(helper.getLevel(), helper.absolutePos(dispenserPos), helper.getBlockState(dispenserPos), dispenser);
 
 		ItemStack bucket = new ItemStack(BaseItems.GRAPE_JUICE_BUCKET.get());
-		ItemStack afterBucket = DispenserBlock.DISPENSER_REGISTRY.get(bucket.getItem()).dispense(source, bucket);
+		ItemStack afterBucket = dispense(source, bucket);
 		helper.assertTrue(afterBucket.is(Items.BUCKET), "the dispenser keeps the empty bucket: " + afterBucket);
 		ItemStack bottles = new ItemStack(BaseItems.GRAPE_JUICE.get(), 3);
-		ItemStack afterBottle = DispenserBlock.DISPENSER_REGISTRY.get(bottles.getItem()).dispense(source, bottles);
+		ItemStack afterBottle = dispense(source, bottles);
 		helper.assertValueEqual(afterBottle.getCount(), 2, "one bottle poured");
 		helper.assertValueEqual(barrel.servings(), 5, "4 + 1 by dispenser");
 		int glassInDispenser = 0;
@@ -756,10 +762,10 @@ public final class BarrelGameTests
 
 		barrel.setAge(FERMENT);
 		ItemStack mugs = new ItemStack(DrinkItems.MUG.get(), 2);
-		ItemStack afterMug = DispenserBlock.DISPENSER_REGISTRY.get(mugs.getItem()).dispense(source, mugs);
+		ItemStack afterMug = dispense(source, mugs);
 		helper.assertValueEqual(afterMug.getCount(), 2, "wrong vessel: nothing used");
 		ItemStack glass = new ItemStack(DrinkItems.WINE_GLASS.get());
-		ItemStack afterGlass = DispenserBlock.DISPENSER_REGISTRY.get(glass.getItem()).dispense(source, glass);
+		ItemStack afterGlass = dispense(source, glass);
 		helper.assertTrue(afterGlass.is(DrinkItems.RED_WINE.get()), "the last glass comes back as wine: " + afterGlass);
 		helper.assertValueEqual(barrel.servings(), 4, "one serving tapped");
 
@@ -768,7 +774,7 @@ public final class BarrelGameTests
 		helper.setBlock(lone, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.UP));
 		DispenserBlockEntity loneDispenser = helper.getBlockEntity(lone, DispenserBlockEntity.class);
 		BlockSource loneSource = new BlockSource(helper.getLevel(), helper.absolutePos(lone), helper.getBlockState(lone), loneDispenser);
-		ItemStack dropped = DispenserBlock.DISPENSER_REGISTRY.get(DrinkItems.MUG.get()).dispense(loneSource, new ItemStack(DrinkItems.MUG.get(), 2));
+		ItemStack dropped = dispense(loneSource, new ItemStack(DrinkItems.MUG.get(), 2));
 		helper.assertValueEqual(dropped.getCount(), 1, "the default behaviour throws one mug");
 		helper.succeed();
 	}
@@ -900,7 +906,7 @@ public final class BarrelGameTests
 				Item fed = dispensable.get(random.nextInt(dispensable.size()));
 				if (outside.getOrDefault(fed, 0) > 0) {
 					take(outside, fed, 1);
-					ItemStack result = DispenserBlock.DISPENSER_REGISTRY.get(fed).dispense(source, new ItemStack(fed));
+					ItemStack result = dispense(source, new ItemStack(fed));
 					if (!result.isEmpty()) outside.merge(result.getItem(), result.getCount(), Integer::sum);
 					drain(dispenser, outside);
 				}
@@ -1194,7 +1200,7 @@ public final class BarrelGameTests
 	private static void woodProperties(GameTestHelper helper) {
 		BlockState barrel = BarrelRegistry.AGING_BARREL.get().defaultBlockState();
 		helper.assertTrue(barrel.is(BlockTags.MINEABLE_WITH_AXE), "axe");
-		helper.assertValueEqual(barrel.getSoundType(), Blocks.BARREL.defaultBlockState().getSoundType(), "wood sounds like the vanilla barrel");
+		helper.assertValueEqual(barrel.getSounds(helper.getLevel()), Blocks.BARREL.defaultBlockState().getSounds(helper.getLevel()), "wood sounds like the vanilla barrel");
 		helper.assertTrue(barrel.ignitedByLava(), "lava sets things around it alight, like a vanilla barrel");
 		helper.setBlock(POS, barrel);
 		helper.assertValueEqual(VBFlammability.burnOdds(helper.getBlockState(POS)), 0, "not flammable");
@@ -1645,7 +1651,7 @@ public final class BarrelGameTests
 		for (DrinkItem drink : DrinkItems.allDrinks()) {
 			PlacedDrink vessel = PlacedDrink.of(new ItemStack(drink));
 			var consumable = new ItemStack(drink).get(DataComponents.CONSUMABLE);
-			helper.assertTrue(consumable != null && consumable.sound().value() == (vessel.isMug() ? BarrelRegistry.MUG_DRINK : BarrelRegistry.WINE_GLASS_DRINK).value(),
+			helper.assertTrue(consumable != null && consumable.sound().orElseThrow().value() == (vessel.isMug() ? BarrelRegistry.MUG_DRINK : BarrelRegistry.WINE_GLASS_DRINK).value(),
 				drink + " drinks with its vessel's sound");
 		}
 		float wine = DrinkItems.pourPitch(new ItemStack(DrinkItems.RED_WINE.get()));

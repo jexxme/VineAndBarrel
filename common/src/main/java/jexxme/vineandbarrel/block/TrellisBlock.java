@@ -3,7 +3,6 @@ package jexxme.vineandbarrel.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
+import jexxme.vineandbarrel.VBSounds;
 
 /**
  * The Trellis: a thin lattice panel for grape vines and hop bines to climb (see {@link VineClimbing}). Panels side by side
@@ -98,8 +97,7 @@ public class TrellisBlock extends Block implements SimpleWaterloggedBlock
 			if (planted.canSurvive(level, pos)) {
 				if (level instanceof ServerLevel) {
 					level.setBlock(pos, planted, Block.UPDATE_ALL);
-					SoundType sound = planted.getSoundType();
-					level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+					VBSounds.playPlaceSound(level, pos, planted);
 					level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, planted));
 					player.awardStat(Stats.ITEM_USED.get(item));
 					stack.consume(1, player);
@@ -121,7 +119,7 @@ public class TrellisBlock extends Block implements SimpleWaterloggedBlock
 
 	@Override
 	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override

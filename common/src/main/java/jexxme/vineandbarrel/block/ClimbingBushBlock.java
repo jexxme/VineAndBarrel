@@ -1,12 +1,12 @@
 package jexxme.vineandbarrel.block;
 
+import jexxme.vineandbarrel.VBSounds;
 import jexxme.vineandbarrel.platform.hooks.PlayerDestroyHook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -24,7 +24,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -135,8 +134,7 @@ public class ClimbingBushBlock extends ClimbingCropBlock implements PlayerDestro
 			}
 			if (level instanceof ServerLevel) {
 				level.setBlock(pos, withTrellis, Block.UPDATE_ALL);
-				SoundType sound = item.getBlock().defaultBlockState().getSoundType();
-				level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+				VBSounds.playPlaceSound(level, pos, item.getBlock().defaultBlockState());
 				level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, withTrellis));
 				player.awardStat(Stats.ITEM_USED.get(item));
 				stack.consume(1, player);
@@ -152,8 +150,7 @@ public class ClimbingBushBlock extends ClimbingCropBlock implements PlayerDestro
 				}
 				if (level instanceof ServerLevel) {
 					VineOnSupportBlock.place(level, pos, supportVineBlock().defaultBlockState().setValue(AGE, state.getValue(AGE)), support, true, false);
-					SoundType sound = support.getSoundType();
-					level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+					VBSounds.playPlaceSound(level, pos, support);
 					level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, level.getBlockState(pos)));
 					player.awardStat(Stats.ITEM_USED.get(item));
 					stack.consume(1, player);

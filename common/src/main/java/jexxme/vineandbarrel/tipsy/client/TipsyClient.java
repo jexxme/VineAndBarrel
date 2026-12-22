@@ -2,6 +2,7 @@ package jexxme.vineandbarrel.tipsy.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.tipsy.Blackout;
 import jexxme.vineandbarrel.tipsy.BlackoutPose;
@@ -264,7 +265,7 @@ public final class TipsyClient
 		Moves moves = moves(player);
 		float moving = moves == null ? 0.0F : Mth.lerp(partial, moves.leanO, moves.lean);
 		// Walking, the steps carry the sway: the slow loop of standing fades to a little
-		float standing = 1.0F - 0.7F * Mth.clamp(player.walkAnimation.speed(partial) * 1.5F, 0.0F, 1.0F);
+		float standing = 1.0F - 0.7F * VBMath.clamp(player.walkAnimation.speed(partial) * 1.5F, 0.0F, 1.0F);
 		// going under, the body sways hard, standing or not
 		standing = Math.max(standing, 2.5F * jexxme.vineandbarrel.tipsy.GoingUnder.under(player, partial));
 		return moving + standing * TipsyGait.standingSway(most, player.tickCount + partial, TipsyGait.phase(player.getId()));
@@ -498,7 +499,7 @@ public final class TipsyClient
 		BodyPose pose = bodyPose(avatar);
 		if (pose != null && pose.nod() != 0.0F) {
 			// Nodding off: the chin sinks to the chest, and comes up with the jerk
-			state.xRot = Mth.clamp(state.xRot + (pose.nod() > 0.0F ? TipsyNod.CHIN * pose.nod() : 0.2F * TipsyNod.CHIN * pose.nod()), -90.0F, 90.0F);
+			state.xRot = VBMath.clamp(state.xRot + (pose.nod() > 0.0F ? TipsyNod.CHIN * pose.nod() : 0.2F * TipsyNod.CHIN * pose.nod()), -90.0F, 90.0F);
 		}
 		if (state instanceof BlackoutCarrier carrier) {
 			carrier.vineandbarrel$setBlackout(pose == null ? null : pose.blackout());
@@ -673,7 +674,7 @@ public final class TipsyClient
 		if (body == null) {
 			return;
 		}
-		float up = Mth.clamp((float) (body.hip().y / BlackoutPose.HIP), 0.0F, 1.0F);
+		float up = VBMath.clamp((float) (body.hip().y / BlackoutPose.HIP), 0.0F, 1.0F);
 		state.shadowRadius *= up * up;
 		if (up * up < 0.05F) {
 			state.shadowPieces.clear();

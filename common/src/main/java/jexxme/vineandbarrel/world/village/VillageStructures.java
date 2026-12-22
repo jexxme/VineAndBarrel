@@ -375,28 +375,28 @@ public final class VillageStructures
 	}
 
 	/**
-	 * The generated village with a piece at this block (invalid if there is none), a tavern's cellar counted as part of
+	 * The generated village with a piece at this block (null if there is none), a tavern's cellar counted as part of
 	 * its tavern: the village's own lookup only knows the pieces' boxes, and the cellar lies under the tavern's.
 	 */
-	public static net.minecraft.world.level.levelgen.structure.StructureStart villageAt(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+	public static net.minecraft.world.level.levelgen.structure.@org.jspecify.annotations.Nullable StructureStart villageAt(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
 		var manager = level.structureManager();
 		var village = manager.getStructureWithPieceAt(pos, net.minecraft.tags.StructureTags.VILLAGE);
-		if (village.isValid()) {
+		if (village != null) {
 			return village;
 		}
 		for (int up = 1; up <= CELLAR_HEIGHT; up++) {
 			var above = manager.getStructureWithPieceAt(pos.above(up), net.minecraft.tags.StructureTags.VILLAGE);
-			if (above.isValid() && tavernPieceAt(above, pos) != null) {
+			if (above != null && tavernPieceAt(above, pos) != null) {
 				return above;
 			}
 		}
-		return net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START;
+		return null;
 	}
 
 	/** Whether this block lies in one of our taverns in a generated village, its cellar included. */
 	public static boolean inTavern(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
 		var village = villageAt(level, pos);
-		return village.isValid() && tavernPieceAt(village, pos) != null;
+		return village != null && tavernPieceAt(village, pos) != null;
 	}
 
 	/** The village's tavern piece whose box, its cellar included, holds this block, or null. */

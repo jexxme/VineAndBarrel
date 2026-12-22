@@ -11,6 +11,7 @@ import jexxme.vineandbarrel.tipsy.TipsyWobble;
 import jexxme.vineandbarrel.tipsy.client.BlackoutClient;
 import jexxme.vineandbarrel.tipsy.client.TipsyClient;
 import jexxme.vineandbarrel.watch.client.WatchClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -28,31 +29,29 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterRecipeBookSearchCategoriesEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /** The client side on NeoForge: the common client classes' registrations and hooks, wired to NeoForge's client events. */
 public final class NeoForgeClient
@@ -68,12 +67,15 @@ public final class NeoForgeClient
 		// The mod list's Config button: NeoForge's own screen, built from our config files (names from the lang file)
 		container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 		// Registrations: each event runs every class's register(...) and keeps its own kind (see NeoForgeClientRegistrar)
-		modBus.addListener(RegisterMenuScreensEvent.class, event -> registerAll(NeoForgeClientRegistrar.screens(event)));
+		// (screens, particles and block entity renderers are client registries of the game itself since 26.4)
+		modBus.addListener(RegisterEvent.class, event -> {
+			if (NeoForgeClientRegistrar.isOurs(event.getRegistryKey())) {
+				registerAll(NeoForgeClientRegistrar.registry(event));
+			}
+		});
 		modBus.addListener(RegisterRecipeBookSearchCategoriesEvent.class, event -> registerAll(NeoForgeClientRegistrar.recipeBook(event)));
-		modBus.addListener(RegisterParticleProvidersEvent.class, event -> registerAll(NeoForgeClientRegistrar.particles(event)));
 		modBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class, event -> registerAll(NeoForgeClientRegistrar.tooltips(event)));
 		modBus.addListener(RegisterColorHandlersEvent.BlockTintSources.class, event -> registerAll(NeoForgeClientRegistrar.tints(event)));
-		modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> registerAll(NeoForgeClientRegistrar.renderers(event)));
 		modBus.addListener(RegisterPictureInPictureRenderersEvent.class, event -> registerAll(NeoForgeClientRegistrar.pictures(event)));
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> registerAll(NeoForgeClientRegistrar.keys(event)));
 		modBus.addListener(AddClientReloadListenersEvent.class, event -> registerAll(NeoForgeClientRegistrar.reloads(event)));
@@ -85,9 +87,9 @@ public final class NeoForgeClient
 		// Trellis rows draw their frame (end posts, top rail) from their neighbours
 		modBus.addListener(ModelEvent.RegisterStandalone.class, TrellisFrameModel::registerParts);
 		modBus.addListener(ModelEvent.ModifyBakingResult.class, TrellisFrameModel::wrap);
-		modBus.addListener(RegisterGuiLayersEvent.class, event -> {
-			event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, TipsyClient.VISION_LAYER, TipsyClient::renderVision);
-			event.registerAboveAll(BlackoutClient.LAYER, BlackoutClient::renderBlackout);
+		modBus.addListener(RegisterHudLayersEvent.class, event -> {
+			event.registerAbove(VanillaHudLayers.CAMERA_OVERLAYS, TipsyClient.VISION_LAYER, gui -> TipsyClient.renderVision(gui, Minecraft.getInstance().getDeltaTracker()));
+			event.registerAboveAll(BlackoutClient.LAYER, gui -> BlackoutClient.renderBlackout(gui, Minecraft.getInstance().getDeltaTracker()));
 		});
 		modBus.addListener(RegisterRenderStateModifiersEvent.class, event -> event.registerAvatarEntityModifier(new AvatarRenderStateModifier()
 		{
@@ -130,8 +132,8 @@ public final class NeoForgeClient
 				event.setCanceled(true);
 			}
 		});
-		game.addListener(RenderGuiLayerEvent.Pre.class, event -> {
-			if (event.getName().equals(VanillaGuiLayers.SLEEP_OVERLAY) && BlackoutClient.hidesSleepOverlay()) {
+		game.addListener(RenderHudLayerEvent.Pre.class, event -> {
+			if (event.getName().equals(VanillaHudLayers.SLEEP_OVERLAY) && BlackoutClient.hidesSleepOverlay()) {
 				event.setCanceled(true);
 			}
 		});

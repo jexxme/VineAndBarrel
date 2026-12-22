@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -118,7 +118,7 @@ public final class VBBlocks
 	 */
 	private static BlockBehaviour.Properties trellis() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(0.4F)
-				.sound(SoundType.LADDER).noOcclusion().ignitedByLava();
+				.sound(BlockSoundSets.LADDER).noOcclusion().ignitedByLava();
 	}
 
 	/**
@@ -126,7 +126,7 @@ public final class VBBlocks
 	 * like the trellis and you bump into the panel, not the leaves. Pistons move it whole, like a vine on a rope.
 	 */
 	private static BlockBehaviour.Properties vineOnTrellis() {
-		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.4F).randomTicks().sound(SoundType.SWEET_BERRY_BUSH)
+		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.4F).randomTicks().sound(BlockSoundSets.SWEET_BERRY_BUSH)
 				.noOcclusion().ignitedByLava().pushReaction(PushReaction.PUSH_PULL);
 	}
 
@@ -136,14 +136,14 @@ public final class VBBlocks
 	 * Pistons can't move it (it has a block entity), so the block it holds is never lost under a piston head.
 	 */
 	private static BlockBehaviour.Properties vineOnSupport(String trellisVine) {
-		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.4F).randomTicks().sound(SoundType.SWEET_BERRY_BUSH)
+		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.4F).randomTicks().sound(BlockSoundSets.SWEET_BERRY_BUSH)
 				.noOcclusion().dynamicShape().forceSolidOn().ignitedByLava().pushReaction(PushReaction.IMMOVEABLE)
 				.overrideDescription("block." + VineAndBarrel.MODID + "." + trellisVine);
 	}
 
 	/** FD's crate properties: oak planks, strength 2/3, wood sounds. */
 	private static BlockBehaviour.Properties crate() {
-		return BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(SoundType.WOOD);
+		return BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD);
 	}
 
 	public static void register() {

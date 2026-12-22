@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 import jexxme.vineandbarrel.platform.registry.DeferredBlock;
 import jexxme.vineandbarrel.platform.registry.DeferredItem;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -66,7 +66,7 @@ public final class FDCompat
 	/** Coq au Vin, braised in its iron pot and placed as a feast: four bowls, then the bones. Cooked in FD's pot. */
 	public static final DeferredBlock<FeastBlock> COQ_AU_VIN_BLOCK = BLOCKS.registerBlock("coq_au_vin_block",
 		p -> new FeastBlock(p, COQ_AU_VIN), () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
-			.strength(0.8F).sound(SoundType.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED));
+			.strength(0.8F).sound(BlockSoundSets.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED));
 	public static final DeferredItem<BlockItem> COQ_AU_VIN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(COQ_AU_VIN_BLOCK,
 		() -> new Item.Properties().stacksTo(1));
 

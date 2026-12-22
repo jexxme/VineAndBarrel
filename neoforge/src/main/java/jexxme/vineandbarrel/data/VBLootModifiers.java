@@ -1,6 +1,5 @@
 package jexxme.vineandbarrel.data;
 
-import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.world.village.VillageType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -20,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 public class VBLootModifiers extends GlobalLootModifierProvider
 {
 	public VBLootModifiers(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, VineAndBarrel.MODID);
+		super(output, registries);
 	}
 
 	@Override

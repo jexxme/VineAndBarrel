@@ -34,10 +34,12 @@ abstract class EffectsInInventoryMixin
 		return effects.stream().filter(effect -> !TipsyClient.SIDE_EFFECTS.contains(effect.getEffect()) || TipsyClient.isVisibleInInventory(effect)).toList();
 	}
 
-	@WrapOperation(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectsInInventory;extractText(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;IIIIII)V"))
+	@WrapOperation(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectsInInventory;extractText(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;IIII)V"))
 	private void vineandbarrel$tipsyTooltip(EffectsInInventory self, GuiGraphicsExtractor graphics, Component effectText, Component duration, Font font,
-		int x0, int y0, int textureWidth, int yStep, int mouseX, int mouseY, Operation<Void> original, @Local MobEffectInstance effect) {
-		original.call(self, graphics, effectText, duration, font, x0, y0, textureWidth, yStep, mouseX, mouseY);
+		int x0, int y0, int textureWidth, int yStep, Operation<Void> original, @Local MobEffectInstance effect) {
+		original.call(self, graphics, effectText, duration, font, x0, y0, textureWidth, yStep);
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		if (mouseX < x0 || mouseX > x0 + textureWidth || mouseY < y0 || mouseY > y0 + yStep) {
 			return;
 		}

@@ -110,9 +110,9 @@ public final class DrinkPlacing
 			stack.consume(1, player);
 			// A wine glass clinks down, a heavy mug knocks
 			if (kind.isMug()) {
-				level.playSound(null, pos, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 0.8F, 1.0F);
+				level.playSound(null, pos, SoundEvents.DECORATED_POT.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 0.8F, 1.0F);
 			} else {
-				level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 0.8F, 1.3F);
+				level.playSound(null, pos, SoundEvents.GLASS.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.8F, 1.3F);
 			}
 			level.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
 		}

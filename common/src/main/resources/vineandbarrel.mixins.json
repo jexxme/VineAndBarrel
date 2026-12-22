@@ -8,6 +8,8 @@
     "BeeGrowCropGoalMixin",
     "CampfireSignalSmokeMixin",
     "CampfireUnderKettleMixin",
+    "DispenserBlockAccessor",
+    "DispenserBlockMixin",
     "FenceBlockMixin",
     "FenceGateBlockMixin",
     "HorseFoodMixin",

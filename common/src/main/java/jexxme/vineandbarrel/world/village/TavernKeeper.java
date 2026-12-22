@@ -558,6 +558,10 @@ public final class TavernKeeper
 		}
 
 		@Override
+		protected void validateCustom(net.minecraft.world.level.storage.loot.ValidationContext context) {
+		}
+
+		@Override
 		protected ItemStack run(ItemStack stack, LootContext context) {
 			AgingRecipe recipe = recipeOf(context.getLevel(), drink);
 			if (recipe == null || !stack.is(BarrelRegistry.AGING_BARREL_ITEM.get())) {

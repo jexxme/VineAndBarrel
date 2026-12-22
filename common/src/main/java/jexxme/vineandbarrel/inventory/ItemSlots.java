@@ -193,7 +193,7 @@ public class ItemSlots implements Container
 		private final ItemSlots slots;
 
 		public MenuSlot(ItemSlots slots, int index, int x, int y) {
-			super(slots, index, x, y);
+			super(slots, index, x, y, Section.INPUT);
 			this.slots = slots;
 		}
 

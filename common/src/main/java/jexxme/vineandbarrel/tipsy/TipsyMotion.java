@@ -6,6 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * The short body movements of a tipsy player, which every client plays: a hiccup's jolt, a stumble's lurch to one side
@@ -178,7 +179,7 @@ public final class TipsyMotion
 	}
 
 	private static float smooth(float t) {
-		float c = Mth.clamp(t, 0.0F, 1.0F);
+		float c = VBMath.clamp(t, 0.0F, 1.0F);
 		return c * c * (3.0F - 2.0F * c);
 	}
 }

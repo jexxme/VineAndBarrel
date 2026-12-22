@@ -1,6 +1,7 @@
 package jexxme.vineandbarrel.tipsy;
 
 import net.minecraft.util.Mth;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * Drunk eyes (Tipsy overhaul, step 4): from III a second image that drifts slowly apart from the first and back (double
@@ -76,14 +77,14 @@ public final class TipsyEyes
 		if (!hungover) {
 			return 0.0F;
 		}
-		float f = Mth.clamp(fresh, 0.0F, 1.0F);
-		float glare = outdoors ? (GLARE + FRESH_GLARE * f) * (1.0F - 0.7F * Mth.clamp(rain, 0.0F, 1.0F)) : FRESH_INDOORS * f;
-		return glare * Mth.lerp(Mth.clamp(squint, 0.0F, 1.0F), 1.0F, SQUINT_GLARE);
+		float f = VBMath.clamp(fresh, 0.0F, 1.0F);
+		float glare = outdoors ? (GLARE + FRESH_GLARE * f) * (1.0F - 0.7F * VBMath.clamp(rain, 0.0F, 1.0F)) : FRESH_INDOORS * f;
+		return glare * Mth.lerp(VBMath.clamp(squint, 0.0F, 1.0F), 1.0F, SQUINT_GLARE);
 	}
 
 	/** {@return how fresh a hangover seen {@code ticks} ago is: 1 at once, easing to 0 after {@link #FRESH_TICKS}} */
 	public static float fresh(float ticks) {
-		float t = Mth.clamp(ticks / FRESH_TICKS, 0.0F, 1.0F);
+		float t = VBMath.clamp(ticks / FRESH_TICKS, 0.0F, 1.0F);
 		return (1.0F - t) * (1.0F - t);
 	}
 
@@ -92,12 +93,12 @@ public final class TipsyEyes
 
 	/** {@return how blurred the writing on signs looks (0 sharp, 1 unreadable) at this level's {@code eyes}, squinting {@code squint}} */
 	public static float signBlur(TipsyLevels.Eyes eyes, float squint) {
-		return Mth.clamp(eyes.signBlur(), 0.0F, 1.0F) * Mth.lerp(Mth.clamp(squint, 0.0F, 1.0F), 1.0F, SQUINT_SIGNS + SQUINT_DRUNKER * drunker(eyes));
+		return VBMath.clamp(eyes.signBlur(), 0.0F, 1.0F) * Mth.lerp(VBMath.clamp(squint, 0.0F, 1.0F), 1.0F, SQUINT_SIGNS + SQUINT_DRUNKER * drunker(eyes));
 	}
 
 	/** {@return how far past III's double vision the eyes are, 0 (III) to 1 (V)} */
 	private static float drunker(TipsyLevels.Eyes eyes) {
-		return Mth.clamp((eyes.doubleVision() - LEAST_DOUBLE) / (FULL_DOUBLE - LEAST_DOUBLE), 0.0F, 1.0F);
+		return VBMath.clamp((eyes.doubleVision() - LEAST_DOUBLE) / (FULL_DOUBLE - LEAST_DOUBLE), 0.0F, 1.0F);
 	}
 
 	/**
@@ -105,12 +106,12 @@ public final class TipsyEyes
 	 * {@return the alpha (0 to 1) of the sharp line at this blur}
 	 */
 	public static float sharpAlpha(float blur) {
-		return 1.0F - 0.68F * Mth.clamp(blur, 0.0F, 1.0F);
+		return 1.0F - 0.68F * VBMath.clamp(blur, 0.0F, 1.0F);
 	}
 
 	/** {@return the alpha (0 to 1) of each faint copy at this blur} */
 	public static float copyAlpha(float blur) {
-		return 0.3F * Mth.clamp(blur, 0.0F, 1.0F);
+		return 0.3F * VBMath.clamp(blur, 0.0F, 1.0F);
 	}
 
 	/**
@@ -128,10 +129,10 @@ public final class TipsyEyes
 		if (eyes.doubleVision() <= 0.0F && eyes.softEdges() <= 0.0F) {
 			return Look.NONE;
 		}
-		float s = Mth.clamp(squint, 0.0F, 1.0F);
-		float split = Mth.clamp(eyes.doubleVision() / MAX_SPLIT, 0.0F, 1.0F) * Mth.lerp(s, 1.0F, SQUINT_SPLIT + SQUINT_DRUNKER * drunker(eyes));
-		float ghost = eyes.doubleVision() > 0.0F ? GHOST + GHOST_MORE * Mth.clamp(eyes.doubleVision() / FULL_DOUBLE, 0.0F, 1.0F) : 0.0F;
-		float edges = Mth.clamp(eyes.softEdges(), 0.0F, 1.0F) * Mth.lerp(s, 1.0F, SQUINT_EDGES);
+		float s = VBMath.clamp(squint, 0.0F, 1.0F);
+		float split = VBMath.clamp(eyes.doubleVision() / MAX_SPLIT, 0.0F, 1.0F) * Mth.lerp(s, 1.0F, SQUINT_SPLIT + SQUINT_DRUNKER * drunker(eyes));
+		float ghost = eyes.doubleVision() > 0.0F ? GHOST + GHOST_MORE * VBMath.clamp(eyes.doubleVision() / FULL_DOUBLE, 0.0F, 1.0F) : 0.0F;
+		float edges = VBMath.clamp(eyes.softEdges(), 0.0F, 1.0F) * Mth.lerp(s, 1.0F, SQUINT_EDGES);
 		return new Look(split, ghost, edges, 0.0F);
 	}
 }

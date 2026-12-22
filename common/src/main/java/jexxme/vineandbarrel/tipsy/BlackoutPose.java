@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * The blackout as the clients draw it, as pure math over the ticks left (with the partial tick), so it is tested
@@ -63,7 +64,7 @@ public final class BlackoutPose
 	}
 
 	private static float smooth(float t) {
-		float c = Mth.clamp(t, 0.0F, 1.0F);
+		float c = VBMath.clamp(t, 0.0F, 1.0F);
 		return c * c * (3.0F - 2.0F * c);
 	}
 
@@ -177,7 +178,7 @@ public final class BlackoutPose
 	/** The pose at {@code e} ticks into the blackout, until the get-up: the fall, the bounce, lying. */
 	private static Pose falling(float e) {
 		Pose p = new Pose();
-		float t = Mth.clamp(e / Blackout.TIP, 0.0F, 1.0F);
+		float t = VBMath.clamp(e / Blackout.TIP, 0.0F, 1.0F);
 		// Slow at first, as the balance goes, then faster and faster into the ground
 		double lean = 90.0 * Math.pow(t, 2.2);
 		if (e > Blackout.TIP && e < Blackout.TIP + BOUNCE) {
@@ -292,7 +293,7 @@ public final class BlackoutPose
 
 	private static Planted planted(double beta) {
 		double b = Math.toRadians(beta);
-		double toeY = SOLE + (REST - SOLE) * Mth.clamp(beta / 90.0, 0.0, 1.0);
+		double toeY = SOLE + (REST - SOLE) * VBMath.clamp(beta / 90.0, 0.0, 1.0);
 		double hipY = toeY + 12.0 * Math.cos(b) + 2.0 * Math.sin(b);
 		double hipZ = -2.0 - 12.0 * Math.sin(b) + 2.0 * Math.cos(b);
 		Planted front = reach(hipY, hipZ, HAND_Y, HAND_Z, REACH_Z);
@@ -308,7 +309,7 @@ public final class BlackoutPose
 		double length = Math.hypot(REACH_Y, edgeZ);
 		double dy = handY - hipY, dz = handZ - hipZ;
 		double d = Math.hypot(dy, dz);
-		double k = Mth.clamp((100.0 + d * d - length * length) / (20.0 * d), -1.0, 1.0);
+		double k = VBMath.clamp((100.0 + d * d - length * length) / (20.0 * d), -1.0, 1.0);
 		double lean = Math.atan2(-dz, dy) - Math.acos(k);
 		double shoulderY = hipY + 10.0 * Math.cos(lean), shoulderZ = hipZ - 10.0 * Math.sin(lean);
 		double arm = Math.atan2(handZ - shoulderZ, handY - shoulderY) - Math.atan2(edgeZ, REACH_Y);
@@ -336,7 +337,7 @@ public final class BlackoutPose
 			Vec3 ahead = apply(torso, apply(look, new Vec3(0.0, 0.0, -1.0)));
 			Vec3 up = apply(torso, apply(look, new Vec3(0.0, 1.0, 0.0)));
 			float viewYaw = (float) Math.toDegrees(Math.atan2(ahead.x, -ahead.z));
-			float viewPitch = (float) Math.toDegrees(Math.asin(Mth.clamp(-ahead.y, -1.0, 1.0)));
+			float viewPitch = (float) Math.toDegrees(Math.asin(VBMath.clamp(-ahead.y, -1.0, 1.0)));
 			Vec3 across = ahead.cross(new Vec3(0.0, 1.0, 0.0));
 			Vec3 right = across.lengthSqr() < 1.0E-8 ? new Vec3(1.0, 0.0, 0.0) : across.normalize();
 			Vec3 level = right.cross(ahead);
@@ -401,7 +402,7 @@ public final class BlackoutPose
 		double[] turn = mul(rx(forward), rz(out));
 		// The game turns a part by Z, then Y, then X, in the model's frame (x and y the other way round than here)
 		double sy = -turn[6];
-		double y = Math.asin(Mth.clamp(sy, -1.0, 1.0));
+		double y = Math.asin(VBMath.clamp(sy, -1.0, 1.0));
 		double x = Math.atan2(turn[7], turn[8]);
 		double z = Math.atan2(turn[3], turn[0]);
 		return new Limb((float) -x, (float) -y, (float) z, 0.0F, 0.0F, 0.0F);

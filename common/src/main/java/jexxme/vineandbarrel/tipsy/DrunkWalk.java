@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * One player's drunk walk, tick by tick (Tipsy overhaul, step 2; the math is {@link TipsyGait}): what is pressed arrives
@@ -163,7 +164,7 @@ public final class DrunkWalk
 			return moving;
 		}
 		Vec2 along = pressed.scale(1.0F / length);
-		float ahead = Mth.clamp(moving.dot(along), 0.0F, length);
+		float ahead = VBMath.clamp(moving.dot(along), 0.0F, length);
 		return moving.add(along.scale(-ahead));
 	}
 

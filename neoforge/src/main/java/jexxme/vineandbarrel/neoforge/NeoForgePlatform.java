@@ -93,7 +93,7 @@ public final class NeoForgePlatform implements Platform
 
 	@Override
 	public <T> Holder<T> holder(ResourceKey<T> key) {
-		return net.neoforged.neoforge.registries.DeferredHolder.create(key);
+		return net.neoforged.neoforge.registries.DeferredHolder.createCommon(key);
 	}
 
 	@Override
@@ -180,7 +180,7 @@ public final class NeoForgePlatform implements Platform
 
 	@Override
 	public void openBlockMenu(ServerPlayer player, MenuProvider provider, BlockPos pos) {
-		player.openMenu(provider, pos);
+		player.openMenu(new MenuProviderAt(provider, pos));
 	}
 
 	@Override

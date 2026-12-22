@@ -1,7 +1,7 @@
 plugins {
     // Versions of the loader toolchains, applied in the subprojects
     id 'net.neoforged.moddev' version '2.0.148' apply false
-    id 'net.fabricmc.fabric-loom' version '1.19.3' apply false
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
 }
 
 tasks.named('wrapper', Wrapper).configure {

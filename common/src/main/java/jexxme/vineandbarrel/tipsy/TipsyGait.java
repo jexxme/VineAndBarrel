@@ -1,6 +1,7 @@
 package jexxme.vineandbarrel.tipsy;
 
 import net.minecraft.util.Mth;
+import jexxme.vineandbarrel.VBMath;
 
 /**
  * The drunk walk (Tipsy overhaul, step 2): drunk shows in the body, not on the screen, and it is part of the walk, not
@@ -42,7 +43,7 @@ public final class TipsyGait
 
 	/** {@return the steered amount after one tick: {@code current} eased toward {@code pressed} by {@code steer}} */
 	public static float steer(float current, float pressed, float steer) {
-		return current + (pressed - current) * Mth.clamp(steer, 0.0F, 1.0F);
+		return current + (pressed - current) * VBMath.clamp(steer, 0.0F, 1.0F);
 	}
 
 	/**
@@ -82,7 +83,7 @@ public final class TipsyGait
 			return 0.0F;
 		}
 		// The right leg is forward at cos = 1; a quarter swing later it carries the body: tip onto it (to the right)
-		return -most * Mth.sin(walkPos * LEG_SWING) * Mth.clamp(walkSpeed * 1.5F, 0.0F, 1.0F);
+		return -most * Mth.sin(walkPos * LEG_SWING) * VBMath.clamp(walkSpeed * 1.5F, 0.0F, 1.0F);
 	}
 
 	/** {@return a body's own phase: two players never weave or sway in step} */
@@ -100,7 +101,7 @@ public final class TipsyGait
 		if (most <= 0.0F) {
 			return 0.0F;
 		}
-		return Mth.clamp(-turning / FULL_LEAN_TURN, -1.0F, 1.0F) * most;
+		return VBMath.clamp(-turning / FULL_LEAN_TURN, -1.0F, 1.0F) * most;
 	}
 
 	/** {@return a lean one tick on, eased toward its target} */
@@ -136,6 +137,6 @@ public final class TipsyGait
 
 	/** {@return how fast a walk turns (degrees per tick, positive to the right) from {@code from} to {@code to}, kept to what a walk can do} */
 	public static float turning(float from, float to) {
-		return Mth.clamp(Mth.wrapDegrees(to - from), -MOST_TURNING, MOST_TURNING);
+		return VBMath.clamp(Mth.wrapDegrees(to - from), -MOST_TURNING, MOST_TURNING);
 	}
 }

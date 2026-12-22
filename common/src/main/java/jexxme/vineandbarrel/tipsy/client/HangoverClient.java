@@ -1,5 +1,6 @@
 package jexxme.vineandbarrel.tipsy.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.tipsy.Hangover;
 import jexxme.vineandbarrel.tipsy.TipsyEyes;
 import net.minecraft.client.Minecraft;
@@ -9,7 +10,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 /**
@@ -78,7 +78,7 @@ public final class HangoverClient
 			return 0.0F;
 		}
 		float shut = t < SQUEEZE ? t / SQUEEZE : 1.0F - (t - SQUEEZE) / OPEN;
-		return WINCE_LIDS * Mth.clamp(shut, 0.0F, 1.0F);
+		return WINCE_LIDS * VBMath.clamp(shut, 0.0F, 1.0F);
 	}
 
 	/** Squinting into the daylight: the lids this far shut at full glare. */
@@ -94,7 +94,7 @@ public final class HangoverClient
 
 	private static final SoundEventListener LISTENER = HangoverClient::onSound;
 
-	private static void onSound(SoundInstance sound, WeighedSoundEvents events, float range) {
+	private static void onSound(SoundInstance sound, WeighedSoundEvents events, float range, boolean soundEngineLoaded) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || !Hangover.has(player) || now - winceAt < GAP) {
 			return;

@@ -16,8 +16,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.util.Unit;
@@ -52,7 +52,7 @@ public final class BarrelRegistry
 
 	public static final DeferredBlock<AgingBarrelBlock> AGING_BARREL = BLOCKS.registerBlock("aging_barrel", AgingBarrelBlock::new,
 		() -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F)
-			.sound(SoundType.WOOD).ignitedByLava().noOcclusion());
+			.sound(BlockSoundSets.WOOD).ignitedByLava().noOcclusion());
 	/** Keeps its contents when broken (B12), so it stacks to 1 like a shulker box or FD's cooking pot; burns like a vanilla barrel. */
 	public static final DeferredItem<AgingBarrelItem> AGING_BARREL_ITEM = ITEMS.registerItem("aging_barrel",
 		p -> new AgingBarrelItem(AGING_BARREL.get(), p), p -> p.stacksTo(1).useBlockDescriptionPrefix()
@@ -64,7 +64,7 @@ public final class BarrelRegistry
 	// ------------------------------------------------------------------ placed drinks (D1): candles and sea pickles
 
 	public static final DeferredBlock<PlacedDrinksBlock> PLACED_DRINKS = BLOCKS.registerBlock("placed_drinks", PlacedDrinksBlock::new,
-		() -> BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.1F).sound(SoundType.GLASS).noOcclusion()
+		() -> BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.1F).sound(BlockSoundSets.GLASS).noOcclusion()
 			.pushReaction(PushReaction.POPPED));
 
 	public static final Supplier<BlockEntityType<PlacedDrinksBlockEntity>> PLACED_DRINKS_BE = BLOCK_ENTITY_TYPES.register("placed_drinks",

@@ -110,7 +110,7 @@ public class FeastBlock extends Block
 
 	private static InteractionResult clearLeftovers(Level level, BlockPos pos, Player player) {
 		if (!level.isClientSide()) {
-			level.playSound(null, pos, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 0.8F, 0.8F);
+			level.playSound(null, pos, SoundEvents.LANTERN.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.8F, 0.8F);
 			level.destroyBlock(pos, true, player);
 		}
 		return InteractionResult.SUCCESS;

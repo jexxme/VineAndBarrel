@@ -1,6 +1,5 @@
 package jexxme.vineandbarrel.data;
 
-import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.barrel.BarrelRegistry;
 import jexxme.vineandbarrel.kettle.KettleRegistry;
 import jexxme.vineandbarrel.registry.VBBlocks;
@@ -67,7 +66,7 @@ public final class VBTagProviders
 	public static class Blocks extends BlockTagsProvider
 	{
 		public Blocks(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-			super(output, lookupProvider, VineAndBarrel.MODID);
+			super(output, lookupProvider);
 		}
 
 		@Override
@@ -141,7 +140,7 @@ public final class VBTagProviders
 	public static class Items extends ItemTagsProvider
 	{
 		public Items(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-			super(output, lookupProvider, VineAndBarrel.MODID);
+			super(output, lookupProvider);
 		}
 
 		@Override
@@ -199,7 +198,7 @@ public final class VBTagProviders
 	public static class Biomes extends TagsProvider<Biome>
 	{
 		public Biomes(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-			super(output, Registries.BIOME, lookupProvider, VineAndBarrel.MODID);
+			super(output, Registries.BIOME, lookupProvider);
 		}
 
 		private static ResourceKey<Biome> bop(String path) {

@@ -252,7 +252,7 @@ public final class KettleMultiblock
 				// a copper glint where the new piece stands
 				server.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xE3826C, 0.8F), at.getX() + 0.5D, at.getY() + 0.5D, at.getZ() + 0.5D, 10, 0.25D, 0.4D, 0.25D, 0.0D);
 			}
-			level.playSound(null, at, net.minecraft.sounds.SoundEvents.COPPER_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.9F);
+			level.playSound(null, at, net.minecraft.sounds.SoundEvents.COPPER.placeSound().orElseThrow().value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.9F);
 		}
 		return true;
 	}
@@ -386,7 +386,7 @@ public final class KettleMultiblock
 				Containers.dropItemStack(level, placed.getX() + 0.5D, placed.getY() + 1.0D, placed.getZ() + 0.5D, spill);
 			}
 		}
-		level.playSound(null, placed, net.minecraft.sounds.SoundEvents.COPPER_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.6F);
+		level.playSound(null, placed, net.minecraft.sounds.SoundEvents.COPPER.placeSound().orElseThrow().value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.6F);
 		return true;
 	}
 

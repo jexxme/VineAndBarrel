@@ -1,7 +1,7 @@
 package jexxme.vineandbarrel.smoke;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import jexxme.vineandbarrel.barrel.AgingBarrelBlockEntity;
 import jexxme.vineandbarrel.barrel.BarrelRegistry;
@@ -28,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -92,15 +93,15 @@ public final class SmokeCommands implements ModInitializer
 	public void onInitialize() {
 		SmokeServer.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(Commands.literal("vbsmoke")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("setup").executes(SmokeCommands::setup))
 			.then(Commands.literal("vines").executes(SmokeCommands::vines))
-			.then(Commands.literal("look").then(Commands.argument("what", StringArgumentType.word()).executes(SmokeCommands::look)))
+			.then(Commands.literal("look").then(Commands.argument("what", StringArgument.word()).executes(SmokeCommands::look)))
 			.then(Commands.literal("view").executes(context -> view(context.getSource().getPlayerOrException())))
 			.then(Commands.literal("open_kettle").executes(SmokeCommands::openKettle))
-			.then(Commands.literal("tipsy").then(Commands.argument("level", IntegerArgumentType.integer(0, 5)).executes(context -> {
+			.then(Commands.literal("tipsy").then(Commands.argument("level", IntegerArgument.integer(0, 5)).executes(context -> {
 				ServerPlayer player = context.getSource().getPlayerOrException();
-				Tipsy.setLevel(player, IntegerArgumentType.getInteger(context, "level"));
+				Tipsy.setLevel(player, IntegerArgument.getInteger(context, "level"));
 				return reply(context, "tipsy " + Tipsy.getLevel(player));
 			})))
 			.then(Commands.literal("blackout").executes(context -> {
@@ -268,7 +269,7 @@ public final class SmokeCommands implements ModInitializer
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		fly(player);
 		BlockPos o = origin(player.level());
-		String what = StringArgumentType.getString(context, "what");
+		String what = StringArgument.getString(context, "what");
 		if (what.equals("sky")) {
 			// Nothing in reach: a held use key then only uses the item in hand
 			player.teleportTo(player.level(), o.getX() + 0.5, o.getY() + 1.5, o.getZ() - 1.5, java.util.Set.of(), 0.0F, -80.0F, true);
@@ -351,9 +352,9 @@ public final class SmokeCommands implements ModInitializer
 		for (int i = 0; i < 64; i++) {
 			ChunkPos at = new ChunkPos(spawn.x() + 16 + 8 * i, spawn.z());
 			StructureStart start = village.value().generate(village, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-				randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(), at, 0, level,
+				randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(), at, level,
 				biome -> true);
-			if (!start.isValid()) {
+			if (start == null) {
 				continue;
 			}
 			Optional<BoundingBox> tavern = start.getPieces().stream()

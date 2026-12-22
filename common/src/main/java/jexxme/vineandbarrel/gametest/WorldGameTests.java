@@ -1259,7 +1259,7 @@ public final class WorldGameTests
 			.findFirst().orElseThrow(() -> helper.assertionException("no full cask in the cellar"));
 		helper.assertFalse(piece.isInside(cask), "the cellar cask lies under the piece's box");
 		BlackoutGameTests.inVillage(helper, piece, () -> {
-			helper.assertTrue(VillageStructures.villageAt(level, cask).isValid(), "the cellar cask is in the village");
+			helper.assertTrue(VillageStructures.villageAt(level, cask) != null, "the cellar cask is in the village");
 			helper.assertTrue(jexxme.vineandbarrel.tipsy.BlackoutSpots.inTavern(level, cask), "the cellar cask is in the tavern");
 			helper.assertTrue(jexxme.vineandbarrel.tipsy.BlackoutSpots.tavernBarrels(level, cask.above(2), 16).contains(cask), "the blackout counts the cellar cask");
 			@SuppressWarnings("removal")

@@ -1,14 +1,15 @@
 package jexxme.vineandbarrel.kettle.client;
 
+import jexxme.vineandbarrel.VBMath;
 import jexxme.vineandbarrel.VineAndBarrel;
 import jexxme.vineandbarrel.kettle.BaseItems;
 import jexxme.vineandbarrel.kettle.BrewKettleBlockEntity;
 import jexxme.vineandbarrel.kettle.BrewKettleMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -53,7 +54,12 @@ public class BrewKettleScreen extends AbstractRecipeBookScreen<BrewKettleMenu>
 	 * a greyed arrow that the ingredients make nothing.
 	 */
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		super.extractRenderState(gui);
+		extractPartTooltip(gui, gui.mouseX(), gui.mouseY());
+	}
+
+	private void extractPartTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
 		if (this.menu.getCarried().isEmpty() && this.isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
 			ItemStack brew = this.menu.getBrew();
 			int servings = this.menu.getServings();
@@ -77,9 +83,7 @@ public class BrewKettleScreen extends AbstractRecipeBookScreen<BrewKettleMenu>
 		}
 		if (this.menu.ingredientsMakeNothing() && this.isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, mouseX, mouseY)) {
 			gui.setTooltipForNextFrame(this.font, Component.translatable("container.vineandbarrel.brew_kettle.makes_nothing"), mouseX, mouseY);
-			return;
 		}
-		super.extractTooltip(gui, mouseX, mouseY);
 	}
 
 	/** How many of the gauge's pixels the liquid fills: its share of the kettle's servings, at least one while any is left. */
@@ -87,7 +91,7 @@ public class BrewKettleScreen extends AbstractRecipeBookScreen<BrewKettleMenu>
 		if (servings <= 0) {
 			return 0;
 		}
-		return Mth.clamp(Mth.ceil(servings * (float) LIQUID_H / capacity), 1, LIQUID_H);
+		return VBMath.clamp(Mth.ceil(servings * (float) LIQUID_H / capacity), 1, LIQUID_H);
 	}
 
 	static Component servingsText(int servings) {
@@ -97,14 +101,14 @@ public class BrewKettleScreen extends AbstractRecipeBookScreen<BrewKettleMenu>
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float a) {
-		super.extractBackground(gui, mouseX, mouseY, a);
-		gui.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor gui) {
+		super.extractBackground(gui);
+		gui.blit(GuiPipeline.TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		if (this.menu.isHeated()) {
-			gui.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos + HEAT_X, this.topPos + HEAT_Y, 176, 0, HEAT_W, HEAT_H, 256, 256);
+			gui.blit(GuiPipeline.TEXTURED, BACKGROUND, this.leftPos + HEAT_X, this.topPos + HEAT_Y, 176, 0, HEAT_W, HEAT_H, 256, 256);
 		}
 		int progress = this.menu.getBrewProgressScaled();
-		gui.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos + ARROW_X, this.topPos + ARROW_Y, 176, 15, progress + 1, ARROW_H, 256, 256);
+		gui.blit(GuiPipeline.TEXTURED, BACKGROUND, this.leftPos + ARROW_X, this.topPos + ARROW_Y, 176, 15, progress + 1, ARROW_H, 256, 256);
 		if (this.menu.ingredientsMakeNothing()) {
 			// Greyed out: the panel's own grey over the empty arrow
 			gui.fill(this.leftPos + ARROW_X, this.topPos + ARROW_Y, this.leftPos + ARROW_X + ARROW_W + 1, this.topPos + ARROW_Y + ARROW_H, 0xA0C6C6C6);
@@ -120,7 +124,7 @@ public class BrewKettleScreen extends AbstractRecipeBookScreen<BrewKettleMenu>
 			gui.fill(x0, y0, x1, y1, 0xFF000000 | rgb);
 			gui.fill(x0, y0, x1, y0 + 1, 0xFF000000 | lighter(rgb));
 		}
-		gui.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos + LIQUID_X, this.topPos + LIQUID_Y, GLASS_U, GLASS_V, LIQUID_W, LIQUID_H, 256, 256);
+		gui.blit(GuiPipeline.TEXTURED, BACKGROUND, this.leftPos + LIQUID_X, this.topPos + LIQUID_Y, GLASS_U, GLASS_V, LIQUID_W, LIQUID_H, 256, 256);
 	}
 
 	/** The liquid's surface: halfway to white. */

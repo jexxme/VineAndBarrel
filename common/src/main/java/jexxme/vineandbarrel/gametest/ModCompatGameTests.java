@@ -226,7 +226,7 @@ public final class ModCompatGameTests
 			helper.assertValueEqual(loaded(mod), expected && here.contains(mod), mod + " loaded (only the compat run installs it, where it has a build)");
 		}
 		if (Services.PLATFORM.isDevelopment()) {
-			helper.assertTrue(loaded(AppleSkinCompat.MODID), "AppleSkin is in every dev run (localRuntime)");
+			helper.assertValueEqual(loaded(AppleSkinCompat.MODID), PROBES.get().appleSkinInDevRuns(), "AppleSkin is in every dev run (localRuntime), where it has a build");
 		}
 		// The compat run is told which versions gradle.properties names (the ones the wiki says we tested with)
 		for (String pair : System.getProperty("vineandbarrel.compatVersions", "").split(",")) {

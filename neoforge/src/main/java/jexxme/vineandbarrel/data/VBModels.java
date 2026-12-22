@@ -84,7 +84,7 @@ public class VBModels extends ModelProvider
 			Optional.empty(), TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
 
 	public VBModels(PackOutput output) {
-		super(output, VineAndBarrel.MODID);
+		super(output);
 	}
 
 	@Override
