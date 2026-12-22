@@ -25,6 +25,7 @@ type Release = {
 	forge?: string;
 	fabric?: string;
 	curseforge?: Partial<Record<Loader, number>>;
+	beta?: Loader[];
 	needs: Needs;
 	without: Partial<Record<Loader, string[]>>;
 };
@@ -43,8 +44,8 @@ export const jar = (r: Release, loader: Loader) => `VineAndBarrel-${r.build}-${r
 export const fileUrl = (r: Release, loader: Loader) => `${RELEASES}/${enc(`${r.build}-${main(r)}`)}/${enc(jar(r, loader))}`;
 // "26.1 / 26.1.1": the Minecraft versions one file runs on
 const label = (r: Release) => r.minecraft.join(' / ');
-// The version alone: 1.0.1+neoforged.1 is Vine & Barrel 1.0.1
-const cell = (r: Release, loader: Loader): Cell => (r[loader] ? [{ label: `Vine & Barrel ${r[loader]!.split('+')[0]}`, href: fileUrl(r, loader) }] : '—');
+// The version alone: 1.0.1+neoforged.1 is Vine & Barrel 1.0.1, with a mark for a file the stores list as a beta
+const cell = (r: Release, loader: Loader): Cell => (r[loader] ? [{ label: `Vine & Barrel ${r[loader]!.split('+')[0]}${r.beta?.includes(loader) ? ' (beta)' : ''}`, href: fileUrl(r, loader) }] : '—');
 
 // The requirements table's columns: each loader some row has, then Fabric API
 export const needColumns = (
@@ -72,10 +73,10 @@ export const forgeFiles = releases.filter((r) => r.forge).map((r) => ({ minecraf
 // "NeoForge, Forge and Fabric": every loader with a file, for search titles
 export const loaderNames = loaders.map((l) => LOADER[l]).join(', ').replace(/, ([^,]+)$/, ' and $1');
 
-// The newest row is the branch the wiki is built from: say so when its versions lag behind meta.json (bumped, not set here)
-const top = releases[0];
-if (top.build !== metaJson.minecraft || top.neoforge !== metaJson.modVersion || top.fabric !== metaJson.fabricModVersion) {
-	console.warn(`releases.json: the ${top.build} row (${top.neoforge}, ${top.fabric}) differs from meta.json (${metaJson.minecraft}, ${metaJson.modVersion}, ${metaJson.fabricModVersion})`);
+// The branch the wiki is built from: say so when its row's versions lag behind meta.json (bumped, not set here)
+const own = releases.find((r) => r.build === metaJson.minecraft);
+if (!own || own.neoforge !== metaJson.modVersion || own.fabric !== metaJson.fabricModVersion) {
+	console.warn(`releases.json: the ${metaJson.minecraft} row (${own?.neoforge}, ${own?.fabric}) differs from meta.json (${metaJson.minecraft}, ${metaJson.modVersion}, ${metaJson.fabricModVersion})`);
 }
 
 // The optional mods each loader's file works with (gradle.properties: the compat runs; Nutritional Balance has no
