@@ -76,6 +76,7 @@ NeoForge and Fabric; `1.20.1` builds Forge and Fabric, with `forge/` in place of
 
 | Branch | Minecraft | NeoForge / Forge | Fabric API | Farmer's Delight for the FD runs |
 |---|---|---|---|---|
+| `26.4` | 26.4.1 | NeoForge 26.4.1.4-beta+ | 0.170.0+ | Farmer's Delight Neoforged, branch `26.4` |
 | `26.3` (default) | 26.3 | NeoForge 26.3.0.101+ | 0.165.2+ | Farmer's Delight Neoforged, branch `26.3` |
 | `26.2` | 26.2 | NeoForge 26.2.0.93+ | 0.161.0+ | Farmer's Delight Neoforged, branch `26.2` |
 | `26.1.2` | 26.1.2 | NeoForge 26.1.2.126+ | 0.155.3+ | Farmer's Delight Neoforged, branch `26.1.2` |
@@ -85,9 +86,11 @@ NeoForge and Fabric; `1.20.1` builds Forge and Fabric, with `forge/` in place of
 
 The 26.x branches need Fabric Loader 0.20.1+ for the Fabric jar, `1.21.1` and `1.20.1` Fabric Loader 0.16.10+.
 
-- Open pull requests against `26.3`. Fixes and features are then cherry-picked to each older 26.x branch (`26.2`,
+- Open pull requests against `26.3`. Fixes and features are then cherry-picked to `26.4` and to each older 26.x branch (`26.2`,
   then `26.1.2`, then `26.1`) with `git cherry-pick -x`, adapted where the API differs, and only merged there when that
   branch's tests are green. The layout is the same everywhere, so a cherry-pick applies straight down.
+- NeoForge for 26.4 is still a beta, so the NeoForge files from `26.4` are marked beta in the stores (`version-type` in its
+  `release.yml`) and `26.3` stays the default branch.
 - `1.21.1` and `1.20.1` differ too much to cherry-pick: each change is ported by hand, to `1.21.1` first and from there
   to `1.20.1`.
 - Each older branch changes only what its Minecraft version needs. Keep those changes small and leave the code around
