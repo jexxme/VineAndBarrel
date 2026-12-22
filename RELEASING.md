@@ -38,7 +38,7 @@ Fabric, a short one: the built jar with Fabric API and Farmer's Delight Refabric
 
 ## 3. Every Minecraft branch
 
-- [ ] Every change on `26.3` since the last release is cherry-picked to `26.2`, `26.1.2` and `26.1` (see
+- [ ] Every change on `26.3` since the last release is cherry-picked to `26.4`, `26.2`, `26.1.2` and `26.1` (see
       CONTRIBUTING.md) and ported by hand to `1.21.1`, then from there to `1.20.1`: the ports differ too much to
       cherry-pick. Each branch's full verify is green. Every branch releases both jars, NeoForge and Fabric (`1.20.1`:
       Forge and Fabric)
